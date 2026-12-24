@@ -467,10 +467,14 @@ function googleTranslateElementInit() {
 })();
 
 /* =========================================================
-   3. FITUR UNDUH ARTIKEL PDF (ON-DEMAND HTML2PDF)
+   3. FITUR UNDUH ARTIKEL PDF (ON-DEMAND + #rm-pdf-data)
    ========================================================= */
 (function () {
-  var HTML2PDF_CDN = "https://cloudflare.com";
+  var HTML2PDF_CDN = [
+    "https://",
+    "cloudflare.com",
+    "/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+  ].join("");
 
   function loadHtml2Pdf(callback) {
     if (window.html2pdf) {
@@ -501,13 +505,30 @@ function googleTranslateElementInit() {
       '<svg class="svg-icon fs-3"><use xlink:href="#download"/></svg><span>Unduh PDF</span>';
   }
 
+  function getText(id, fallback) {
+    var el = document.getElementById(id);
+    return el && el.textContent.trim() ? el.textContent.trim() : (fallback || "");
+  }
+
+  function getHtml(id) {
+    var el = document.getElementById(id);
+    return el ? el.innerHTML.trim() : "";
+  }
+
+  function getUiLabel(key, fallback) {
+    var el = document.querySelector('#rm-data-ui [data-key="' + key + '"]');
+    return el && el.textContent.trim() ? el.textContent.trim() : fallback;
+  }
+
   function sanitizeFilename(title) {
-    return (title || "artikel-radamerta")
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .trim()
-      .replace(/\s+/g, "-")
-      .substring(0, 75) + ".pdf";
+    return (
+      (title || "artikel-radamerta")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-")
+        .substring(0, 75) + ".pdf"
+    );
   }
 
   window.generateRadamertaPDF = function () {
@@ -518,8 +539,6 @@ function googleTranslateElementInit() {
     }
 
     loadHtml2Pdf(function () {
-      var titleEl = document.querySelector("#main-heading, #article-headline h1, h1.post-title, h1");
-      var descEl = document.querySelector("#article-headline p");
       var contentEl = document.querySelector("#article-content, .post-body");
       var headlineSection = document.getElementById("article-headline");
 
@@ -529,41 +548,43 @@ function googleTranslateElementInit() {
         return;
       }
 
-      var titleText = titleEl ? titleEl.textContent.trim() : document.title;
-      var descText = descEl ? descEl.textContent.trim() : "";
-
-      // Ambil metadata penulis & tanggal
-      var metaParts = [];
-      var authorEl = document.querySelector('.author-name, .post-author, [itemprop="author"]');
-      var dateEl = document.querySelector('time, .published, .post-timestamp');
-      if (authorEl && authorEl.textContent.trim()) metaParts.push("Penulis: " + authorEl.textContent.trim());
-      if (dateEl && dateEl.textContent.trim()) metaParts.push("Tanggal: " + dateEl.textContent.trim());
-
-      // Ambil gambar utama dari data-bg headline jika ada
+      var siteName = getText("rm-data-sitename", "RADAMERTA.ID");
+      var tagline = getText("rm-data-tagline", "");
+      var titleText = getText(
+        "rm-data-posttitle",
+        (document.querySelector("#main-heading, h1") || {}).textContent || document.title
+      );
+      var descText = getText(
+        "rm-data-subtitle",
+        (document.querySelector("#article-headline p") || {}).textContent || ""
+      );
+      var authorText = getText("rm-data-author", "Admin");
+      var dateText = getText("rm-data-date", "");
+      var labelsText = getText("rm-data-labels", "-");
+      var disclaimerHtml = getHtml("rm-data-disclaimer");
+      var contributorHtml = getHtml("rm-data-contributor");
       var heroUrl = headlineSection ? headlineSection.getAttribute("data-bg") : "";
 
-      // Kloning isi artikel & bersihkan elemen pengganggu (iklan, TOC, tombol, script)
+      // Kloning isi artikel & bersihkan elemen pengganggu
       var clonedBody = contentEl.cloneNode(true);
       clonedBody
         .querySelectorAll(
-          "script, style, ins, iframe, .adsbygoogle, #table-of-contents, .toc-container, #article-share, #article-topics, .rm-pdf-save-bar, button, .btn"
+          "script, style, ins, iframe, .adsbygoogle, #table-of-contents, .toc-container, #article-share, #article-topics, .rm-pdf-save-bar, #rm-pdf-data, button, .btn"
         )
         .forEach(function (el) {
           el.remove();
         });
 
-      // Pastikan gambar lazy-load di dalam konten menggunakan src asli
       clonedBody.querySelectorAll("img").forEach(function (img) {
         var lazySrc = img.getAttribute("data-src") || img.getAttribute("data-original");
         if (lazySrc) img.setAttribute("src", lazySrc);
         img.removeAttribute("loading");
       });
 
-      // Rakit dokumen PDF sementara
+      // Rakit struktur dokumen PDF
       var container = document.createElement("div");
       container.className = "rm-pdf-wrapper notranslate";
 
-      // Terapkan font preset aktif jika ada
       var activePresetId = null;
       try {
         activePresetId = localStorage.getItem("rm_font_preset_id");
@@ -577,35 +598,43 @@ function googleTranslateElementInit() {
         }
       }
 
-      var htmlParts = [
+      var headerHtml = [
         '<div class="rm-pdf-header">',
-        '  <span class="rm-pdf-brand">RADAMERTA.ID</span>',
-        '  <span class="rm-pdf-date">Arsip Artikel Offline</span>',
+        "  <div>",
+        '    <div class="rm-pdf-brand">' + siteName + "</div>",
+        tagline ? '    <div class="rm-pdf-tagline">' + tagline + "</div>" : "",
+        "  </div>",
+        '  <span class="rm-pdf-badge">ARSIP ARTIKEL PDF</span>',
         "</div>",
-        '<h1 class="rm-pdf-title">' + titleText + "</h1>"
-      ];
+        '<h1 class="rm-pdf-title">' + titleText + "</h1>",
+        descText ? '<p class="rm-pdf-desc">' + descText + "</p>" : "",
+        heroUrl ? '<img class="rm-pdf-hero" crossorigin="anonymous" src="' + heroUrl + '"/>' : ""
+      ].join("\n");
 
-      if (descText) {
-        htmlParts.push('<p class="rm-pdf-desc">' + descText + "</p>");
-      }
-      if (metaParts.length > 0) {
-        htmlParts.push('<div class="rm-pdf-meta">' + metaParts.join(" &nbsp;|&nbsp; ") + "</div>");
-      }
-      if (heroUrl) {
-        htmlParts.push('<img class="rm-pdf-hero" crossorigin="anonymous" src="' + heroUrl + '"/>');
-      }
-
-      container.innerHTML = htmlParts.join("\n");
+      container.innerHTML = headerHtml;
 
       var bodyWrap = document.createElement("div");
       bodyWrap.className = "rm-pdf-body";
       bodyWrap.appendChild(clonedBody);
       container.appendChild(bodyWrap);
 
-      var footer = document.createElement("div");
-      footer.className = "rm-pdf-footer";
-      footer.innerHTML = "Sumber asli: <strong>" + window.location.href + "</strong>";
-      container.appendChild(footer);
+      // Bagian Tentang Kami & Informasi Dokumen (#rm-pdf-data)
+      var infoBox = document.createElement("div");
+      infoBox.className = "rm-pdf-info-box";
+      infoBox.innerHTML = [
+        '<div class="rm-pdf-info-heading">' + getUiLabel("aboutHeading", "Tentang Kami & Informasi Dokumen") + "</div>",
+        '<table class="rm-pdf-meta-table">',
+        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblTitle", "Judul Artikel") + '</td><td class="rm-pdf-meta-val">' + titleText + "</td></tr>",
+        descText ? '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblSubtitle", "Sub Judul / Ringkasan") + '</td><td class="rm-pdf-meta-val">' + descText + "</td></tr>" : "",
+        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblAuthor", "Nama Penulis") + '</td><td class="rm-pdf-meta-val">' + authorText + "</td></tr>",
+        dateText ? '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblDate", "Tanggal Posting") + '</td><td class="rm-pdf-meta-val">' + dateText + "</td></tr>" : "",
+        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblLabels", "Label / Tag") + '</td><td class="rm-pdf-meta-val">' + labelsText + "</td></tr>",
+        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblUrl", "Tautan Artikel (URL)") + '</td><td class="rm-pdf-meta-val">' + window.location.href + "</td></tr>",
+        "</table>",
+        disclaimerHtml ? '<div class="rm-pdf-notice rm-pdf-disclaimer">' + disclaimerHtml + "</div>" : "",
+        contributorHtml ? '<div class="rm-pdf-notice rm-pdf-contributor">' + contributorHtml + "</div>" : ""
+      ].join("\n");
+      container.appendChild(infoBox);
 
       var opt = {
         margin: [10, 10, 12, 10],
