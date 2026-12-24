@@ -467,7 +467,7 @@ function googleTranslateElementInit() {
 })();
 
 /* =========================================================
-   3. FITUR UNDUH ARTIKEL PDF (KLONING NATIVE PRINT @V2.3)
+   3. FITUR UNDUH ARTIKEL PDF (SINKRON FONT PRESET + HALAMAN)
    ========================================================= */
 function generateRadamertaPDF() {
   const btn = document.getElementById("btnDownloadPdf");
@@ -492,6 +492,8 @@ function generateRadamertaPDF() {
       lblDate: "Published Date",
       lblLabels: "Labels / Tags",
       lblUrl: "Article Link (URL)",
+      pageText: "Page",
+      ofText: "of",
       disclaimer:
         "<strong>Information Validation & Accuracy Notice:</strong> Readers are advised not to immediately take all information in this article at face value, but rather to validate, verify, and cross-check from various reliable sources for depth and accuracy of information (except for established basic educational materials).",
       contributor:
@@ -505,6 +507,8 @@ function generateRadamertaPDF() {
       lblDate: "تاريخ النشر",
       lblLabels: "التصنيفات / الوسوم",
       lblUrl: "رابط المقال (URL)",
+      pageText: "صفحة",
+      ofText: "من",
       disclaimer:
         "<strong>ملاحظة التحقق ودقة المعلومات:</strong> يُنصح القراء بعدم تصديق جميع المعلومات الواردة في هذا المقال بشكل مطلق، بل التحقق منها ومراجعتها من مصادر موثوقة مختلفة لضمان عمق المعلومات ودقتها (باستثناء المواد التعليمية الأساسية الثابتة).",
       contributor:
@@ -518,6 +522,8 @@ function generateRadamertaPDF() {
       lblDate: "게시일",
       lblLabels: "라벨 / 태그",
       lblUrl: "게시물 링크 (URL)",
+      pageText: "페이지",
+      ofText: "/",
       disclaimer:
         "<strong>정보 검증 및 정확성 안내:</strong> 독자 여러분께서는 본 게시물의 모든 정보를 무조건적으로 신뢰하기보다, 정보의 깊이와 정확성을 위해 다양한 신뢰할 수 있는 출처를 통해 교차 검증하실 것을 권장합니다 (이미 검증된 기초 교육 자료 제외).",
       contributor:
@@ -531,6 +537,8 @@ function generateRadamertaPDF() {
       lblDate: "公開日",
       lblLabels: "ラベル / タグ",
       lblUrl: "記事URL",
+      pageText: "ページ",
+      ofText: "/",
       disclaimer:
         "<strong>情報の検証と正確性に関するご注意：</strong>本記事のすべての情報を鵜呑みにせず、情報の深さと正確性を確保するために、信頼できる複数の情報源から事実確認（クロスチェック）を行うことをお勧めします（確立された基礎教育資料を除く）。",
       contributor:
@@ -544,6 +552,8 @@ function generateRadamertaPDF() {
       lblDate: "发布日期",
       lblLabels: "标签 / 关键词",
       lblUrl: "文章链接 (URL)",
+      pageText: "第",
+      ofText: "页 / 共",
       disclaimer:
         "<strong>信息验证与准确性提示：</strong>建议读者不要盲目轻信本文中的所有信息，而应通过多种可靠来源进行核实与交叉验证，以确保信息的深度与准确性（已公认的基础教育资料除外）。",
       contributor:
@@ -568,7 +578,7 @@ function generateRadamertaPDF() {
     return domText;
   };
 
-  const siteName = getTxt("rm-data-sitename", "Radamerta");
+  const siteName = getTxt("rm-data-sitename", "RADAMERTA");
   const siteUrl = window.location.origin;
   const postUrl = window.location.href;
   const footerTaglineEl = document.querySelector("#HTML0019 p.fst-italic");
@@ -609,6 +619,13 @@ function generateRadamertaPDF() {
   const postDate = getTxt("rm-data-date", "-");
   const postLabels = getTxt("rm-data-labels", "-");
 
+  // Tanggal cetak saat ini untuk header PDF
+  const printDate = new Date().toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+
   const disclaimerEl = document.getElementById("rm-data-disclaimer");
   const domDisclaimer = disclaimerEl ? disclaimerEl.innerHTML : "";
   const isDisclaimerTranslated = domDisclaimer && !domDisclaimer.includes("Pembaca disarankan untuk tidak serta-merta");
@@ -634,6 +651,8 @@ function generateRadamertaPDF() {
   const lblDate = getUi("lblDate", "Tanggal Posting");
   const lblLabels = getUi("lblLabels", "Label / Tag");
   const lblUrl = getUi("lblUrl", "Tautan Artikel (URL)");
+  const pageWord = dict ? dict.pageText : "Halaman";
+  const ofWord = dict ? dict.ofText : "dari";
 
   const bodyEl = document.getElementById("article-content");
   if (!bodyEl) {
@@ -643,8 +662,12 @@ function generateRadamertaPDF() {
     return;
   }
 
+  // Kloning & bersihkan elemen non-artikel (termasuk kotak Daftar Isi / TOC)
   const clonedBody = bodyEl.cloneNode(true);
-  clonedBody.querySelectorAll(".post-info, script, style, ins, .adsbygoogle, iframe").forEach((el) => el.remove());
+  clonedBody
+    .querySelectorAll(".post-info, script, style, ins, .adsbygoogle, iframe, details, .toc, #table-of-contents, .toc-wrap")
+    .forEach((el) => el.remove());
+
   clonedBody.querySelectorAll("img").forEach((img) => {
     if (img.dataset && img.dataset.src) {
       img.src = img.dataset.src;
@@ -657,6 +680,7 @@ function generateRadamertaPDF() {
     ? `<img class="end-logo" src="${logoUrl}" alt="Logo ${siteName}"/>`
     : `<div class="end-logo-fallback">${siteName.charAt(0)}</div>`;
 
+  // Sinkronkan preset font aktif
   const activePresetId = localStorage.getItem("rm_font_preset_id") || "main";
   const fp = (window.rmFontPresets || []).find((item) => item.id === activePresetId) || {
     h1: { font: "Plus Jakarta Sans", scale: 1, weight: 700 },
@@ -666,9 +690,13 @@ function generateRadamertaPDF() {
   };
 
   const uniqueFonts = [...new Set([fp.h1.font, fp.sub.font, fp.body.font, fp.accent.font])]
+    .map((f) => encodeURIComponent(f).replace(/%20/g, "+") + ":ital,wght@0,400;0,600;0,700;1,400")
+    .join("&family=");
+
+const uniqueFonts = [...new Set([fp.h1.font, fp.sub.font, fp.body.font, fp.accent.font])]
     .map((f) => f.replace(/ /g, "+"))
     .join("&family=");
-  const pdfFontLink = `<link href="https://googleapis.com{uniqueFonts}&display=swap" rel="stylesheet">`;
+  const pdfFontLink = `<link href="https://fonts.googleapis.com/css2?family=${uniqueFonts}&display=swap" rel="stylesheet">`;
   const dirAttr = activeLang === "ar" ? 'dir="rtl"' : 'dir="ltr"';
 
   const pdfHtml = `<!DOCTYPE html>
@@ -678,7 +706,40 @@ function generateRadamertaPDF() {
 <title>${postTitle} - ${siteName}</title>
 ${pdfFontLink}
 <style>
-  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm 16mm;
+    @top-left {
+      content: "${siteName.toUpperCase()}";
+      font-family: '${fp.sub.font}', sans-serif;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #64748b;
+    }
+    @top-right {
+      content: "${printDate}";
+      font-family: '${fp.body.font}', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "${siteUrl}";
+      font-family: '${fp.body.font}', sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "${pageWord} " counter(page) " ${ofWord} " counter(pages);
+      font-family: '${fp.sub.font}', sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #0A2540;
+    }
+  }
+  @page :first {
+    @top-left { content: none; }
+    @top-right { content: none; }
+  }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body {
     font-family: '${fp.body.font}', sans-serif;
@@ -704,10 +765,10 @@ ${pdfFontLink}
     border-bottom: 1px solid rgba(255,255,255,0.18);
     padding-bottom: 10px;
     margin-bottom: 12px;
-    font-size: 9.5pt;
+    font-size: 9pt;
   }
-  .pdf-brand { font-weight: 700; color: #F5C518; letter-spacing: 0.5px; font-size: 12pt; }
-  .pdf-url { color: #cbd5e1; text-decoration: none; font-size: 9pt; }
+  .pdf-brand { font-weight: 700; color: #F5C518; letter-spacing: 0.5px; font-size: 11.5pt; }
+  .pdf-top-meta { color: #cbd5e1; font-size: 8.8pt; text-align: right; }
   .pdf-title {
     font-family: '${fp.h1.font}', sans-serif;
     margin: 0 0 6px 0;
@@ -719,7 +780,7 @@ ${pdfFontLink}
   .pdf-subtitle {
     font-family: '${fp.sub.font}', sans-serif;
     margin: 0;
-    font-size: calc(15px * ${fp.sub.scale});
+    font-size: calc(14.5px * ${fp.sub.scale});
     color: #93c5fd;
   }
   .pdf-content { text-align: justify; }
@@ -732,12 +793,12 @@ ${pdfFontLink}
     margin-bottom: 8px;
     break-after: avoid;
   }
-  .pdf-content h2 { font-size: calc(20px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
-  .pdf-content h3 { font-size: calc(17px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
-  .pdf-content h4 { font-size: calc(15.5px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
-  .pdf-content p, .pdf-content li, .pdf-content div {
-    font-family: '${fp.body.font}', sans-serif;
-    font-size: calc(14px * ${fp.body.scale});
+  .pdf-content h2 { font-size: calc(19.5px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content h3 { font-size: calc(16.5px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content h4 { font-size: calc(15px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content p, .pdf-content li, .pdf-content div, .pdf-content span {
+    font-family: '${fp.body.font}', sans-serif !important;
+    font-size: calc(13.5px * ${fp.body.scale});
     font-weight: ${fp.body.weight};
   }
   .pdf-content p { margin-top: 0; margin-bottom: 11px; }
@@ -763,7 +824,7 @@ ${pdfFontLink}
   .pdf-content td { padding: 8px; border: 1px solid #cbd5e1; }
   .pdf-content blockquote {
     font-family: '${fp.accent.font}', serif;
-    font-size: calc(15px * ${fp.accent.scale});
+    font-size: calc(14.5px * ${fp.accent.scale});
     font-weight: ${fp.accent.weight};
     background: #f8fafc;
     border-left: 4px solid #2B8CEE;
@@ -881,7 +942,7 @@ ${pdfFontLink}
   <div class="pdf-header">
     <div class="pdf-top-bar">
       <span class="pdf-brand">${siteName}</span>
-      <a class="pdf-url" href="${siteUrl}">${siteUrl}</a>
+      <span class="pdf-top-meta">${printDate} &bull; ${siteUrl}</span>
     </div>
     <h1 class="pdf-title">${postTitle}</h1>
     <p class="pdf-subtitle">${subTitle}</p>
@@ -959,9 +1020,9 @@ ${pdfFontLink}
   };
 
   if (w.document && w.document.fonts && w.document.fonts.ready) {
-    w.document.fonts.ready.then(() => setTimeout(printNow, 300));
+    w.document.fonts.ready.then(() => setTimeout(printNow, 450));
   } else {
-    setTimeout(printNow, 1200);
+    setTimeout(printNow, 1300);
   }
 }
 
@@ -972,3 +1033,4 @@ document.addEventListener("click", function (e) {
     generateRadamertaPDF();
   }
 });
+
