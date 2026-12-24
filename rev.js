@@ -245,3 +245,253 @@
     });
   });
 })();
+
+/* =========================================================
+   FITUR PILIH BAHASA (GOOGLE TRANSLATE ON-DEMAND)
+   ========================================================= */
+(function () {
+  var LANGS = [
+    {
+      code: "id",
+      name: "Indonesia",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/></svg>'
+    },
+    {
+      code: "en",
+      name: "English",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#012169"/><path d="M0 0L24 24M24 0L0 24" stroke="#FFF" stroke-width="4"/><path d="M0 0L24 24M24 0L0 24" stroke="#C8102E" stroke-width="2"/><path d="M12 0V24M0 12H24" stroke="#FFF" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#C8102E" stroke-width="3.5"/></svg>'
+    },
+    {
+      code: "ar",
+      name: "العربية (Arab)",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#006C35"/><path d="M6 12H18M9 9H15M8 15H16" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>'
+    },
+    {
+      code: "ko",
+      name: "한국어 (Korea)",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#FFF"/><circle cx="12" cy="12" r="5" fill="#CD2E3A"/><path d="M12 12a2.5 2.5 0 0 1 5 0 5 5 0 0 1-10 0 2.5 2.5 0 0 0 5 0z" fill="#0047A0"/></svg>'
+    },
+    {
+      code: "ja",
+      name: "日本語 (Jepang)",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#FFF"/><circle cx="12" cy="12" r="5.5" fill="#BC002D"/></svg>'
+    },
+    {
+      code: "zh-CN",
+      name: "中文 (Mandarin)",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#DE2910"/><polygon points="6,4 7,7 10,7 7.5,9 8.5,12 6,10 3.5,12 4.5,9 2,7 5,7" fill="#FFDE00"/></svg>'
+    },
+    {
+      code: "jw",
+      name: "Basa Jawa",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#F5C518"/></svg>'
+    },
+    {
+      code: "su",
+      name: "Basa Sunda",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#0279B0"/></svg>'
+    },
+    {
+      code: "bbc",
+      name: "Batak Toba",
+      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#FFFFFF"/><rect y="8" width="24" height="8" fill="#CE1126"/><rect y="16" width="24" height="8" fill="#111111"/></svg>'
+    }
+  ];
+
+  var gtLoaded = false;
+
+  function getCookieLang() {
+    var match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
+    if (!match) return "id";
+    var parts = decodeURIComponent(match[1]).split("/");
+    return parts[2] || "id";
+  }
+
+  function setTranslateCookie(langCode) {
+    var host = window.location.hostname;
+    var domainParts = host.split(".");
+    var rootDomain = domainParts.length > 2 ? "." + domainParts.slice(-2).join(".") : "." + host;
+
+    if (langCode === "id") {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + host + ";";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rootDomain + ";";
+    } else {
+      var val = "/id/" + langCode;
+      document.cookie = "googtrans=" + val + "; path=/;";
+      document.cookie = "googtrans=" + val + "; path=/; domain=" + host + ";";
+      document.cookie = "googtrans=" + val + "; path=/; domain=" + rootDomain + ";";
+    }
+  }
+
+  window.googleTranslateElementInit = function () {
+    if (!window.google || !window.google.translate) return;
+    new window.google.translate.TranslateElement(
+      {
+        pageLanguage: "id",
+        includedLanguages: "id,en,ar,ko,ja,zh-CN,jw,su,bbc",
+        autoDisplay: false
+      },
+      "google_translate_element"
+    );
+  };
+
+  function loadGoogleTranslate(callback) {
+    if (gtLoaded) {
+      if (callback) callback();
+      return;
+    }
+    gtLoaded = true;
+    var s = document.createElement("script");
+    s.src = "https://google.com";
+    s.async = true;
+    s.onload = function () {
+      if (callback) setTimeout(callback, 400);
+    };
+    document.body.appendChild(s);
+  }
+
+  function triggerTranslate(langCode) {
+    setTranslateCookie(langCode);
+    updateActiveLang(langCode);
+
+    if (langCode === "id") {
+      var select = document.querySelector(".goog-te-combo");
+      if (select) {
+        select.value = "id";
+        select.dispatchEvent(new Event("change"));
+      }
+      window.location.reload();
+      return;
+    }
+
+    loadGoogleTranslate(function () {
+      var attempts = 0;
+      var timer = setInterval(function () {
+        attempts++;
+        var select = document.querySelector(".goog-te-combo");
+        if (select) {
+          clearInterval(timer);
+          select.value = langCode;
+          select.dispatchEvent(new Event("change"));
+        } else if (attempts > 25) {
+          clearInterval(timer);
+          window.location.reload();
+        }
+      }, 200);
+    });
+  }
+
+  function updateActiveLang(activeCode) {
+    var items = document.querySelectorAll(".eduzaid-lang-item");
+    items.forEach(function (item) {
+      if (item.getAttribute("data-lang") === activeCode) {
+        item.classList.add("active-lang");
+      } else {
+        item.classList.remove("active-lang");
+      }
+    });
+  }
+
+  function buildLangMenu() {
+    if (document.getElementById("eduzaid-lang-menu")) return;
+
+    var menu = document.createElement("div");
+    menu.id = "eduzaid-lang-menu";
+    menu.className = "notranslate";
+    menu.setAttribute("translate", "no");
+    menu.setAttribute("role", "menu");
+
+    var header = document.createElement("div");
+    header.className = "eduzaid-lang-header";
+    header.textContent = "Pilih Bahasa";
+    menu.appendChild(header);
+
+    var list = document.createElement("div");
+    list.className = "eduzaid-lang-list";
+
+    LANGS.forEach(function (lang) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "eduzaid-lang-item";
+      btn.setAttribute("data-lang", lang.code);
+      btn.innerHTML =
+        '<span class="eduzaid-lang-flag">' + lang.flag + "</span>" +
+        '<span class="eduzaid-lang-sep">|</span>' +
+        '<span class="eduzaid-lang-label">' + lang.name + "</span>";
+
+      btn.addEventListener("click", function () {
+        triggerTranslate(lang.code);
+        menu.classList.remove("show");
+      });
+
+      list.appendChild(btn);
+    });
+
+    menu.appendChild(list);
+    document.body.appendChild(menu);
+  }
+
+  function positionMenu(btn, menu) {
+    var rect = btn.getBoundingClientRect();
+    var menuWidth = 225;
+    var left = rect.left + rect.width / 2 - menuWidth / 2;
+    if (left < 10) left = 10;
+    if (left + menuWidth > window.innerWidth - 10) {
+      left = window.innerWidth - menuWidth - 10;
+    }
+    var bottom = window.innerHeight - rect.top + 12;
+    menu.style.left = left + "px";
+    menu.style.bottom = bottom + "px";
+  }
+
+  // Muat Google Translate otomatis hanya jika cookie terjemahan non-ID sedang aktif
+  var currentLang = getCookieLang();
+  if (currentLang && currentLang !== "id") {
+    loadGoogleTranslate();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    buildLangMenu();
+    updateActiveLang(currentLang);
+
+    var langBtn = document.getElementById("ra-translate-btn");
+    var langMenu = document.getElementById("eduzaid-lang-menu");
+    var fontMenu = document.getElementById("radamerta-font-menu");
+    if (!langBtn || !langMenu) return;
+
+    langBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      // Tutup menu font jika sedang terbuka agar tidak bertumpuk
+      if (fontMenu) fontMenu.classList.remove("show");
+
+      var isOpen = langMenu.classList.contains("show");
+      if (isOpen) {
+        langMenu.classList.remove("show");
+      } else {
+        positionMenu(langBtn, langMenu);
+        langMenu.classList.add("show");
+      }
+    });
+
+    // Pastikan saat tombol font diklik, menu bahasa juga ikut tertutup
+    var fontBtn = document.getElementById("ra-font-btn");
+    if (fontBtn) {
+      fontBtn.addEventListener("click", function () {
+        langMenu.classList.remove("show");
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      if (!langMenu.contains(e.target) && e.target !== langBtn) {
+        langMenu.classList.remove("show");
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (langMenu.classList.contains("show")) {
+        positionMenu(langBtn, langMenu);
+      }
+    });
+  });
+})();
