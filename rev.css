@@ -627,7 +627,7 @@ body {
 }
 
 /* =========================================================
-   STYLING DOKUMEN UNDUGH PDF (KLONING TEMA LAMA)
+   STYLING DOKUMEN UNDUH PDF (KLONING TEMA LAMA + #rm-pdf-data)
    ========================================================= */
 .rm-pdf-save-btn:disabled {
   opacity: 0.75 !important;
@@ -639,57 +639,59 @@ body {
   background-color: #ffffff !important;
   color: #1e293b !important;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important;
-  padding: 28px 32px !important;
+  padding: 24px 28px !important;
   line-height: 1.65 !important;
 }
 .rm-pdf-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   padding-bottom: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   border-bottom: 3px solid #F5C518;
 }
 .rm-pdf-brand {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   color: #0A2540;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
 }
-.rm-pdf-date {
-  font-size: 11px;
+.rm-pdf-tagline {
+  font-size: 10.5px;
   color: #64748b;
+  margin-top: 2px;
+}
+.rm-pdf-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0A2540;
+  background-color: #fef3c7;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #fcd34d;
 }
 .rm-pdf-title {
-  font-size: 22px !important;
+  font-size: 21px !important;
   font-weight: 800 !important;
   color: #0A2540 !important;
   line-height: 1.3 !important;
-  margin: 0 0 10px 0 !important;
+  margin: 0 0 8px 0 !important;
 }
 .rm-pdf-desc {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   color: #475569 !important;
   font-style: italic;
-  margin: 0 0 14px 0 !important;
-}
-.rm-pdf-meta {
-  font-size: 11.5px;
-  color: #64748b;
-  padding: 8px 12px;
-  background-color: #f8fafc;
-  border-left: 3px solid #0A2540;
-  margin-bottom: 20px;
+  margin: 0 0 16px 0 !important;
 }
 .rm-pdf-hero {
   width: 100%;
-  max-height: 260px;
+  max-height: 240px;
   object-fit: cover;
   border-radius: 6px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .rm-pdf-body {
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   color: #1e293b !important;
 }
 .rm-pdf-body h2,
@@ -716,7 +718,7 @@ body {
   width: 100% !important;
   border-collapse: collapse !important;
   margin: 14px 0 !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   page-break-inside: avoid;
 }
 .rm-pdf-body th,
@@ -728,11 +730,56 @@ body {
   background-color: #0A2540 !important;
   color: #ffffff !important;
 }
-.rm-pdf-footer {
-  margin-top: 28px;
-  padding-top: 12px;
-  border-top: 1px solid #cbd5e1;
+
+/* Kotak Informasi Dokumen, Disclaimer & Kontributor */
+.rm-pdf-info-box {
+  margin-top: 24px;
+  padding: 14px 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #0A2540;
+  border-radius: 6px;
+  page-break-inside: avoid;
+}
+.rm-pdf-info-heading {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0A2540;
+  margin-bottom: 10px;
+}
+.rm-pdf-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.rm-pdf-meta-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+.rm-pdf-meta-key {
+  width: 145px;
+  font-weight: 700;
+  color: #334155;
+}
+.rm-pdf-meta-val {
+  color: #475569;
+  word-break: break-word;
+}
+.rm-pdf-notice {
   font-size: 10.5px;
-  color: #64748b;
-  word-break: break-all;
+  color: #334155;
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.rm-pdf-disclaimer {
+  background-color: #fefce8;
+  border-left: 3px solid #F5C518;
+}
+.rm-pdf-contributor {
+  background-color: #eff6ff;
+  border-left: 3px solid #0A2540;
 }
