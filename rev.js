@@ -465,3 +465,181 @@ function googleTranslateElementInit() {
   }
   window.addEventListener("load", normalizeTranslateTargets);
 })();
+
+/* =========================================================
+   3. FITUR UNDUH ARTIKEL PDF (ON-DEMAND HTML2PDF)
+   ========================================================= */
+(function () {
+  var HTML2PDF_CDN = "https://cloudflare.com";
+
+  function loadHtml2Pdf(callback) {
+    if (window.html2pdf) {
+      callback();
+      return;
+    }
+    var existing = document.querySelector('script[src*="html2pdf"]');
+    if (existing) {
+      existing.addEventListener("load", callback);
+      return;
+    }
+    var script = document.createElement("script");
+    script.src = HTML2PDF_CDN;
+    script.async = true;
+    script.onload = callback;
+    script.onerror = function () {
+      alert("Gagal memuat modul PDF. Periksa koneksi internet Anda dan coba lagi.");
+      resetPdfButton();
+    };
+    document.head.appendChild(script);
+  }
+
+  function resetPdfButton() {
+    var btn = document.getElementById("btnDownloadPdf");
+    if (!btn) return;
+    btn.disabled = false;
+    btn.innerHTML =
+      '<svg class="svg-icon fs-3"><use xlink:href="#download"/></svg><span>Unduh PDF</span>';
+  }
+
+  function sanitizeFilename(title) {
+    return (title || "artikel-radamerta")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .substring(0, 75) + ".pdf";
+  }
+
+  window.generateRadamertaPDF = function () {
+    var btn = document.getElementById("btnDownloadPdf");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = "<span>Menyiapkan PDF...</span>";
+    }
+
+    loadHtml2Pdf(function () {
+      var titleEl = document.querySelector("#main-heading, #article-headline h1, h1.post-title, h1");
+      var descEl = document.querySelector("#article-headline p");
+      var contentEl = document.querySelector("#article-content, .post-body");
+      var headlineSection = document.getElementById("article-headline");
+
+      if (!contentEl) {
+        alert("Konten artikel tidak ditemukan.");
+        resetPdfButton();
+        return;
+      }
+
+      var titleText = titleEl ? titleEl.textContent.trim() : document.title;
+      var descText = descEl ? descEl.textContent.trim() : "";
+
+      // Ambil metadata penulis & tanggal
+      var metaParts = [];
+      var authorEl = document.querySelector('.author-name, .post-author, [itemprop="author"]');
+      var dateEl = document.querySelector('time, .published, .post-timestamp');
+      if (authorEl && authorEl.textContent.trim()) metaParts.push("Penulis: " + authorEl.textContent.trim());
+      if (dateEl && dateEl.textContent.trim()) metaParts.push("Tanggal: " + dateEl.textContent.trim());
+
+      // Ambil gambar utama dari data-bg headline jika ada
+      var heroUrl = headlineSection ? headlineSection.getAttribute("data-bg") : "";
+
+      // Kloning isi artikel & bersihkan elemen pengganggu (iklan, TOC, tombol, script)
+      var clonedBody = contentEl.cloneNode(true);
+      clonedBody
+        .querySelectorAll(
+          "script, style, ins, iframe, .adsbygoogle, #table-of-contents, .toc-container, #article-share, #article-topics, .rm-pdf-save-bar, button, .btn"
+        )
+        .forEach(function (el) {
+          el.remove();
+        });
+
+      // Pastikan gambar lazy-load di dalam konten menggunakan src asli
+      clonedBody.querySelectorAll("img").forEach(function (img) {
+        var lazySrc = img.getAttribute("data-src") || img.getAttribute("data-original");
+        if (lazySrc) img.setAttribute("src", lazySrc);
+        img.removeAttribute("loading");
+      });
+
+      // Rakit dokumen PDF sementara
+      var container = document.createElement("div");
+      container.className = "rm-pdf-wrapper notranslate";
+
+      // Terapkan font preset aktif jika ada
+      var activePresetId = null;
+      try {
+        activePresetId = localStorage.getItem("rm_font_preset_id");
+      } catch (e) {}
+      if (activePresetId && window.rmFontPresets) {
+        var preset = window.rmFontPresets.find(function (p) {
+          return p.id === activePresetId;
+        });
+        if (preset && preset.body && preset.body.font) {
+          container.style.setProperty("font-family", "'" + preset.body.font + "', sans-serif", "important");
+        }
+      }
+
+      var htmlParts = [
+        '<div class="rm-pdf-header">',
+        '  <span class="rm-pdf-brand">RADAMERTA.ID</span>',
+        '  <span class="rm-pdf-date">Arsip Artikel Offline</span>',
+        "</div>",
+        '<h1 class="rm-pdf-title">' + titleText + "</h1>"
+      ];
+
+      if (descText) {
+        htmlParts.push('<p class="rm-pdf-desc">' + descText + "</p>");
+      }
+      if (metaParts.length > 0) {
+        htmlParts.push('<div class="rm-pdf-meta">' + metaParts.join(" &nbsp;|&nbsp; ") + "</div>");
+      }
+      if (heroUrl) {
+        htmlParts.push('<img class="rm-pdf-hero" crossorigin="anonymous" src="' + heroUrl + '"/>');
+      }
+
+      container.innerHTML = htmlParts.join("\n");
+
+      var bodyWrap = document.createElement("div");
+      bodyWrap.className = "rm-pdf-body";
+      bodyWrap.appendChild(clonedBody);
+      container.appendChild(bodyWrap);
+
+      var footer = document.createElement("div");
+      footer.className = "rm-pdf-footer";
+      footer.innerHTML = "Sumber asli: <strong>" + window.location.href + "</strong>";
+      container.appendChild(footer);
+
+      var opt = {
+        margin: [10, 10, 12, 10],
+        filename: sanitizeFilename(titleText),
+        image: { type: "jpeg", quality: 0.95 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          letterRendering: true,
+          scrollY: 0
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+      };
+
+      window
+        .html2pdf()
+        .set(opt)
+        .from(container)
+        .save()
+        .then(function () {
+          resetPdfButton();
+        })
+        .catch(function () {
+          resetPdfButton();
+        });
+    });
+  };
+
+  document.addEventListener("click", function (e) {
+    var pdfBtn = e.target.closest("#btnDownloadPdf");
+    if (pdfBtn) {
+      e.preventDefault();
+      window.generateRadamertaPDF();
+    }
+  });
+})();
