@@ -1,0 +1,217 @@
+/* =========================================================
+   FITUR PILIH FONT (POPUP & TIPOGRAFI DINAMIS)
+   ========================================================= */
+
+/* Tombol Font di dalam Navfloat */
+#ra-font-btn::before,
+#ra-font-btn::after {
+  content: none !important;
+  display: none !important;
+}
+#navfloat #ra-font-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 10 !important;
+  transition: color 0.2s ease, transform 0.2s ease !important;
+}
+#navfloat #ra-font-btn:hover {
+  color: #F5C518 !important;
+  transform: translateY(-1px) !important;
+}
+#navfloat #ra-font-btn svg {
+  fill: currentColor !important;
+}
+
+/* Wadah Popup Pilih Font */
+#radamerta-font-menu {
+  position: fixed;
+  width: 225px;
+  background-color: #162564;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  box-shadow: 0 -10px 28px rgba(8, 15, 48, 0.45);
+  z-index: 2147483647;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+#radamerta-font-menu.show {
+  display: flex;
+  animation: rmFadeSlideUp 0.18s ease-out;
+}
+@keyframes rmFadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.radamerta-font-header {
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  background-color: rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  user-select: none;
+}
+
+.radamerta-font-list {
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  padding: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.radamerta-font-list::-webkit-scrollbar {
+  width: 4px !important;
+}
+.radamerta-font-list::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.radamerta-font-list::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  border-radius: 10px !important;
+}
+
+/* Item Pilihan Preset (Ikon Angka + Pemisah + Nama Preset) */
+.radamerta-font-item {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: transparent !important;
+  width: 100% !important;
+  text-align: left !important;
+  flex-shrink: 0 !important;
+  transition: background-color 0.15s ease !important;
+}
+.radamerta-font-item:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+.radamerta-font-item.active-font {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+  font-weight: 600 !important;
+}
+
+.radamerta-font-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+.radamerta-font-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.radamerta-font-sep {
+  opacity: 0.3;
+  margin: 0 8px;
+  user-select: none;
+}
+.radamerta-font-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sistem Tipografi Dinamis (Aktif Saat Preset Non-Default Dipilih) */
+html[data-rm-font] {
+  --rm-scale-body: 1;
+}
+html[data-rm-font] body,
+html[data-rm-font] button,
+html[data-rm-font] input,
+html[data-rm-font] select,
+html[data-rm-font] textarea,
+html[data-rm-font] #main,
+html[data-rm-font] #footer,
+html[data-rm-font] #article-comments,
+html[data-rm-font] #article-related,
+html[data-rm-font] #article-share,
+html[data-rm-font] .accordion,
+html[data-rm-font] .card,
+html[data-rm-font] .list-group,
+html[data-rm-font] .modal,
+html[data-rm-font] .offcanvas {
+  font-family: var(--rm-font-body) !important;
+}
+html[data-rm-font] #article-headline h1,
+html[data-rm-font] #article-headline #main-heading,
+html[data-rm-font] #main-heading,
+html[data-rm-font] h1 {
+  font-family: var(--rm-font-h1) !important;
+}
+html[data-rm-font] #article-headline p,
+html[data-rm-font] #article-content h2,
+html[data-rm-font] #article-content h3,
+html[data-rm-font] #article-content h4,
+html[data-rm-font] #article-content h5,
+html[data-rm-font] #article-content h6,
+html[data-rm-font] .post-body h2,
+html[data-rm-font] .post-body h3,
+html[data-rm-font] .post-body h4,
+html[data-rm-font] .post-body h5,
+html[data-rm-font] .post-body h6,
+html[data-rm-font] .blog-post h2,
+html[data-rm-font] .slider-inner h2,
+html[data-rm-font] #footer h2,
+html[data-rm-font] #footer h3,
+html[data-rm-font] .accordion-button,
+html[data-rm-font] #article-content th,
+html[data-rm-font] .post-body th {
+  font-family: var(--rm-font-sub) !important;
+}
+html[data-rm-font] #article-content p,
+html[data-rm-font] .post-body p,
+html[data-rm-font] #article-content li,
+html[data-rm-font] .post-body li,
+html[data-rm-font] #article-content td,
+html[data-rm-font] .post-body td,
+html[data-rm-font] #article-content div:not([class*="swiper"]):not(.ratio),
+html[data-rm-font] .post-body div:not([class*="swiper"]):not(.ratio),
+html[data-rm-font] #article-content span:not(.badge):not(.placeholder),
+html[data-rm-font] .post-body span:not(.badge):not(.placeholder),
+html[data-rm-font] #article-comments div,
+html[data-rm-font] #article-comments li,
+html[data-rm-font] #article-comments span,
+html[data-rm-font] #article-comments p,
+html[data-rm-font] .accordion-body div,
+html[data-rm-font] .accordion-body p {
+  font-family: var(--rm-font-body) !important;
+  font-size: calc(1em * var(--rm-scale-body)) !important;
+}
+html[data-rm-font] pre,
+html[data-rm-font] code,
+html[data-rm-font] kbd,
+html[data-rm-font] samp {
+  font-family: "JetBrains Mono", var(--ds-font-monospace) !important;
+}
