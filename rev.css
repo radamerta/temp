@@ -379,30 +379,29 @@ body {
 /* =========================================================
    ARTICLE SHARE & TOMBOL UNDUH PDF
    ========================================================= */
-
-/* Warna & Efek Hover Grup Tombol Media Sosial */
 #article-share .bg-threads {
   background-color: #101010 !important;
   color: #ffffff !important;
 }
 #article-share .rm-share-group .btn {
+  border-bottom: 3px solid #F5C518 !important;
   transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
   position: relative;
 }
 #article-share .rm-share-group .btn:hover {
-  filter: brightness(1.15) !important;
+  filter: brightness(1.18) !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.22) !important;
+  box-shadow: 0 4px 12px rgba(10, 37, 64, 0.25) !important;
   z-index: 2;
 }
 #article-share .rm-share-group .btn svg {
   transition: transform 0.2s ease;
 }
 #article-share .rm-share-group .btn:hover svg {
-  transform: scale(1.1);
+  transform: scale(1.12);
 }
 
-/* Bar Simpan / Unduh PDF di Bawah Grup Share */
+/* Bar Simpan & Tombol Unduh PDF */
 .rm-pdf-save-bar {
   display: flex;
   align-items: center;
@@ -419,7 +418,6 @@ body {
   border-color: rgba(255, 255, 255, 0.12);
   border-left-color: #F5C518;
 }
-
 .rm-pdf-save-info {
   display: flex;
   flex-direction: column;
@@ -442,7 +440,6 @@ body {
 [data-bs-theme="dark"] .rm-pdf-save-desc {
   color: #94a3b8;
 }
-
 .rm-pdf-save-btn {
   display: inline-flex !important;
   align-items: center !important;
@@ -467,7 +464,6 @@ body {
   box-shadow: 0 4px 12px rgba(10, 37, 64, 0.25) !important;
 }
 
-/* Tampilan Responsif di Layar HP */
 @media (max-width: 576px) {
   .rm-pdf-save-bar {
     flex-direction: column;
