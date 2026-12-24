@@ -476,16 +476,31 @@ body {
 }
 
 /* =========================================================
-   LEBAR HEADLINE & TOMBOL TOPIK/LABEL WARNA-WARNI
+   PERLEBAR JUDUL & DESKRIPSI HEADLINE SEJAJAR BODY POST
    ========================================================= */
+#article-headline > div {
+  width: 100% !important;
+  justify-content: center !important;
+}
 
-/* Lebar Teks Headline Sejajar Badan Postingan */
 #article-headline .wrapper-xy {
   width: 100% !important;
-  max-width: 1140px !important;
+  max-width: 1140px !important; /* Sejajar kontainer body post */
+  padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5) !important;
+  padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+#article-headline #main-heading,
+#article-headline p {
+  width: 100% !important;
+  max-width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
+
 @media (max-width: 1199.98px) {
   #article-headline .wrapper-xy { max-width: 960px !important; }
 }
@@ -496,8 +511,9 @@ body {
   #article-headline .wrapper-xy { max-width: 540px !important; }
 }
 
-/* Desain Dasar Tombol Topik / Label */
+/* Desain Dasar Tombol Topik / Label (Mewarisi Font Body) */
 .rm-topic-btn {
+  font-family: var(--rm-font-body, "Inter", sans-serif) !important;
   font-size: 0.82rem !important;
   font-weight: 600 !important;
   padding: 6px 14px !important;
@@ -512,84 +528,84 @@ body {
 
 /* Variasi 6 Warna Otomatis (Mode Terang) */
 .rm-topic-list .rm-topic-btn:nth-child(6n+1) {
-  background-color: rgba(13, 110, 253, 0.1);
-  border-color: rgba(13, 110, 253, 0.35);
-  color: #0a58ca;
+  background-color: rgba(13, 110, 253, 0.12) !important;
+  border-color: rgba(13, 110, 253, 0.4) !important;
+  color: #0a58ca !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+1):hover {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-  color: #ffffff;
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  color: #ffffff !important;
 }
 
 .rm-topic-list .rm-topic-btn:nth-child(6n+2) {
-  background-color: rgba(25, 135, 84, 0.1);
-  border-color: rgba(25, 135, 84, 0.35);
-  color: #146c43;
+  background-color: rgba(25, 135, 84, 0.12) !important;
+  border-color: rgba(25, 135, 84, 0.4) !important;
+  color: #146c43 !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+2):hover {
-  background-color: #198754;
-  border-color: #198754;
-  color: #ffffff;
+  background-color: #198754 !important;
+  border-color: #198754 !important;
+  color: #ffffff !important;
 }
 
 .rm-topic-list .rm-topic-btn:nth-child(6n+3) {
-  background-color: rgba(111, 66, 193, 0.1);
-  border-color: rgba(111, 66, 193, 0.35);
-  color: #59359a;
+  background-color: rgba(111, 66, 193, 0.12) !important;
+  border-color: rgba(111, 66, 193, 0.4) !important;
+  color: #59359a !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+3):hover {
-  background-color: #6f42c1;
-  border-color: #6f42c1;
-  color: #ffffff;
+  background-color: #6f42c1 !important;
+  border-color: #6f42c1 !important;
+  color: #ffffff !important;
 }
 
 .rm-topic-list .rm-topic-btn:nth-child(6n+4) {
-  background-color: rgba(217, 138, 28, 0.12);
-  border-color: rgba(217, 138, 28, 0.4);
-  color: #9a5b08;
+  background-color: rgba(217, 138, 28, 0.14) !important;
+  border-color: rgba(217, 138, 28, 0.45) !important;
+  color: #9a5b08 !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+4):hover {
-  background-color: #d98a1c;
-  border-color: #d98a1c;
-  color: #ffffff;
+  background-color: #d98a1c !important;
+  border-color: #d98a1c !important;
+  color: #ffffff !important;
 }
 
 .rm-topic-list .rm-topic-btn:nth-child(6n+5) {
-  background-color: rgba(214, 51, 132, 0.1);
-  border-color: rgba(214, 51, 132, 0.35);
-  color: #ab296a;
+  background-color: rgba(214, 51, 132, 0.12) !important;
+  border-color: rgba(214, 51, 132, 0.4) !important;
+  color: #ab296a !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+5):hover {
-  background-color: #d63384;
-  border-color: #d63384;
-  color: #ffffff;
+  background-color: #d63384 !important;
+  border-color: #d63384 !important;
+  color: #ffffff !important;
 }
 
 .rm-topic-list .rm-topic-btn:nth-child(6n+6) {
-  background-color: rgba(13, 202, 240, 0.12);
-  border-color: rgba(13, 202, 240, 0.4);
-  color: #087990;
+  background-color: rgba(13, 202, 240, 0.14) !important;
+  border-color: rgba(13, 202, 240, 0.45) !important;
+  color: #087990 !important;
 }
 .rm-topic-list .rm-topic-btn:nth-child(6n+6):hover {
-  background-color: #0dcaf0;
-  border-color: #0dcaf0;
-  color: #0A2540;
+  background-color: #0dcaf0 !important;
+  border-color: #0dcaf0 !important;
+  color: #0A2540 !important;
 }
 
 /* Efek Hover Mengangkat Halus */
 .rm-topic-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(10, 37, 64, 0.16);
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 10px rgba(10, 37, 64, 0.18) !important;
 }
 
 /* Penyesuaian Warna di Mode Gelap */
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+1) { color: #6ea8fe; background-color: rgba(13, 110, 253, 0.18); }
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+2) { color: #75b798; background-color: rgba(25, 135, 84, 0.18); }
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+3) { color: #a98eda; background-color: rgba(111, 66, 193, 0.2); }
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+4) { color: #ffda6a; background-color: rgba(245, 197, 24, 0.18); }
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+5) { color: #e685b5; background-color: rgba(214, 51, 132, 0.18); }
-[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+6) { color: #6edff6; background-color: rgba(13, 202, 240, 0.18); }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+1) { color: #6ea8fe !important; background-color: rgba(13, 110, 253, 0.2) !important; }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+2) { color: #75b798 !important; background-color: rgba(25, 135, 84, 0.2) !important; }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+3) { color: #a98eda !important; background-color: rgba(111, 66, 193, 0.22) !important; }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+4) { color: #ffda6a !important; background-color: rgba(245, 197, 24, 0.2) !important; }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+5) { color: #e685b5 !important; background-color: rgba(214, 51, 132, 0.2) !important; }
+[data-bs-theme="dark"] .rm-topic-list .rm-topic-btn:nth-child(6n+6) { color: #6edff6 !important; background-color: rgba(13, 202, 240, 0.2) !important; }
 
 @media (max-width: 576px) {
   .rm-topic-btn {
@@ -597,3 +613,4 @@ body {
     padding: 5px 12px !important;
   }
 }
+
