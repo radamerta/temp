@@ -1,10 +1,7 @@
 /* =========================================================
-   FITUR PILIH FONT (ON-DEMAND GOOGLE FONTS + REMIX ICONS)
+   1. KONFIGURASI PRESET FONT & PEMUATAN ON-DEMAND
    ========================================================= */
 (function () {
-  var STORAGE_KEY = "rm_selected_font_preset_v3";
-
-  // SVG Remix Icon (number-0 s/d number-9 + number-10 seragam)
   var ICONS = {
     "0": '<svg viewBox="0 0 24 24"><path d="M12 2C15.866 2 19 5.13401 19 9V15C19 18.866 15.866 22 12 22C8.13401 22 5 18.866 5 15V9C5 5.13401 8.13401 2 12 2ZM12 4C9.23858 4 7 6.23858 7 9V15C7 17.7614 9.23858 20 12 20C14.7614 20 17 17.7614 17 15V9C17 6.23858 14.7614 4 12 4Z"/></svg>',
     "1": '<svg viewBox="0 0 24 24"><path d="M14 1.5V22H12V3.704L7.5 4.91V2.839L12.5 1.5H14Z"/></svg>',
@@ -19,479 +16,452 @@
     "10": '<svg viewBox="0 0 24 24"><path d="M7.5 2V22H5.5V4.204L2 5.14V3.07L6 2H7.5ZM16 2C19.3137 2 22 4.68629 22 8V16C22 19.3137 19.3137 22 16 22C12.6863 22 10 19.3137 10 16V8C10 4.68629 12.6863 2 16 2ZM16 4C13.7909 4 12 5.79086 12 8V16C12 18.2091 13.7909 20 16 20C18.2091 20 20 18.2091 20 16V8C20 5.79086 18.2091 4 16 4Z"/></svg>'
   };
 
-  // Konfigurasi 10 Preset + Default
-  var PRESETS = {
-    default: {
+  window.rmFontPresets = [
+    {
+      id: "main",
       name: "Default Tema",
-      icon: "0",
-      gf: null
+      icon: ICONS["0"],
+      gf: null,
+      h1: { font: "Plus Jakarta Sans", scale: 1, weight: 700 },
+      sub: { font: "Plus Jakarta Sans", scale: 1, weight: 700 },
+      body: { font: "Inter", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    fokus: {
+    {
+      id: "fokus-minimalis",
       name: "Fokus Minimalis",
-      icon: "1",
-      heading: "'Exo 2', sans-serif",
-      body: "'DM Sans', sans-serif",
-      scaleBody: "1",
-      gf: "Exo+2:wght@600;700&family=DM+Sans:wght@400;600"
+      icon: ICONS["1"],
+      gf: "Exo+2:wght@600;700&family=DM+Sans:wght@400;600",
+      h1: { font: "Exo 2", scale: 1, weight: 700 },
+      sub: { font: "Exo 2", scale: 1, weight: 600 },
+      body: { font: "DM Sans", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    jurnal: {
+    {
+      id: "jurnal-klasik",
       name: "Jurnal Klasik",
-      icon: "2",
-      heading: "'Lora', Georgia, serif",
-      body: "'Source Sans 3', sans-serif",
-      scaleBody: "1",
-      gf: "Lora:wght@600;700&family=Source+Sans+3:wght@400;600"
+      icon: ICONS["2"],
+      gf: "Lora:wght@600;700&family=Source+Sans+3:wght@400;600",
+      h1: { font: "Lora", scale: 1, weight: 700 },
+      sub: { font: "Lora", scale: 1, weight: 600 },
+      body: { font: "Source Sans 3", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    editorial: {
+    {
+      id: "editorial-elegan",
       name: "Editorial Elegan",
-      icon: "3",
-      heading: "'Playfair Display', Georgia, serif",
-      body: "'Lato', sans-serif",
-      scaleBody: "1",
-      gf: "Playfair+Display:wght@600;700&family=Lato:wght@400;700"
+      icon: ICONS["3"],
+      gf: "Playfair+Display:wght@600;700&family=Lato:wght@400;700",
+      h1: { font: "Playfair Display", scale: 1, weight: 700 },
+      sub: { font: "Playfair Display", scale: 1, weight: 600 },
+      body: { font: "Lato", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    buku: {
+    {
+      id: "mode-buku",
       name: "Mode Buku",
-      icon: "4",
-      heading: "'Merriweather', Georgia, serif",
-      body: "'Merriweather', Georgia, serif",
-      scaleBody: "0.94",
-      gf: "Merriweather:wght@400;700"
+      icon: ICONS["4"],
+      gf: "Merriweather:wght@400;700",
+      h1: { font: "Merriweather", scale: 0.96, weight: 700 },
+      sub: { font: "Merriweather", scale: 0.96, weight: 700 },
+      body: { font: "Merriweather", scale: 0.94, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    akademik: {
+    {
+      id: "akademik-kritis",
       name: "Akademik & Kritis",
-      icon: "5",
-      heading: "'Libre Baskerville', Georgia, serif",
-      body: "'PT Sans', sans-serif",
-      scaleBody: "1",
-      gf: "Libre+Baskerville:wght@400;700&family=PT+Sans:wght@400;700"
+      icon: ICONS["5"],
+      gf: "Libre+Baskerville:wght@400;700&family=PT+Sans:wght@400;700",
+      h1: { font: "Libre Baskerville", scale: 0.96, weight: 700 },
+      sub: { font: "Libre Baskerville", scale: 0.96, weight: 700 },
+      body: { font: "PT Sans", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    ramah: {
+    {
+      id: "ramah-santai",
       name: "Ramah & Santai",
-      icon: "6",
-      heading: "'Quicksand', sans-serif",
-      body: "'Nunito Sans', sans-serif",
-      scaleBody: "1",
-      gf: "Quicksand:wght@600;700&family=Nunito+Sans:wght@400;600"
+      icon: ICONS["6"],
+      gf: "Quicksand:wght@600;700&family=Nunito+Sans:wght@400;600",
+      h1: { font: "Quicksand", scale: 1, weight: 700 },
+      sub: { font: "Quicksand", scale: 1, weight: 600 },
+      body: { font: "Nunito Sans", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    tegas: {
+    {
+      id: "tegas-dinamis",
       name: "Tegas & Dinamis",
-      icon: "7",
-      heading: "'Montserrat', sans-serif",
-      body: "'Open Sans', sans-serif",
-      scaleBody: "1",
-      gf: "Montserrat:wght@600;700&family=Open+Sans:wght@400;600"
+      icon: ICONS["7"],
+      gf: "Montserrat:wght@600;700&family=Open+Sans:wght@400;600",
+      h1: { font: "Montserrat", scale: 0.97, weight: 700 },
+      sub: { font: "Montserrat", scale: 0.97, weight: 600 },
+      body: { font: "Open Sans", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    retro: {
+    {
+      id: "retro-modern",
       name: "Retro Modern",
-      icon: "8",
-      heading: "'Space Grotesk', sans-serif",
-      body: "'Work Sans', sans-serif",
-      scaleBody: "1",
-      gf: "Space+Grotesk:wght@600;700&family=Work+Sans:wght@400;600"
+      icon: ICONS["8"],
+      gf: "Space+Grotesk:wght@600;700&family=Work+Sans:wght@400;600",
+      h1: { font: "Space Grotesk", scale: 1, weight: 700 },
+      sub: { font: "Space Grotesk", scale: 1, weight: 600 },
+      body: { font: "Work Sans", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    aksesibilitas: {
+    {
+      id: "aksesibilitas",
       name: "Aksesibilitas",
-      icon: "9",
-      heading: "'Atkinson Hyperlegible', sans-serif",
-      body: "'Atkinson Hyperlegible', sans-serif",
-      scaleBody: "1",
-      gf: "Atkinson+Hyperlegible:wght@400;700"
+      icon: ICONS["9"],
+      gf: "Atkinson+Hyperlegible:wght@400;700",
+      h1: { font: "Atkinson Hyperlegible", scale: 1, weight: 700 },
+      sub: { font: "Atkinson Hyperlegible", scale: 1, weight: 700 },
+      body: { font: "Atkinson Hyperlegible", scale: 1, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     },
-    arsip: {
+    {
+      id: "arsip-teknis",
       name: "Arsip / Teknis",
-      icon: "10",
-      heading: "'Roboto Slab', Georgia, serif",
-      body: "'IBM Plex Mono', monospace",
-      scaleBody: "0.94",
-      gf: "Roboto+Slab:wght@600;700&family=IBM+Plex+Mono:wght@400;600"
+      icon: ICONS["10"],
+      gf: "Roboto+Slab:wght@600;700&family=IBM+Plex+Mono:wght@400;600",
+      h1: { font: "Roboto Slab", scale: 1, weight: 700 },
+      sub: { font: "Roboto Slab", scale: 1, weight: 600 },
+      body: { font: "IBM Plex Mono", scale: 0.94, weight: 400 },
+      accent: { font: "Lora", scale: 1, weight: 400 }
     }
-  };
+  ];
 
-  function loadFontOnDemand(key) {
-    var preset = PRESETS[key];
+  function loadGoogleFontOnDemand(preset) {
     if (!preset || !preset.gf) return;
-    var linkId = "rm-gf-preset-" + key;
+    var linkId = "rm-gf-" + preset.id;
     if (document.getElementById(linkId)) return;
     var link = document.createElement("link");
     link.id = linkId;
     link.rel = "stylesheet";
-    link.href = "https://googleapis.com" + preset.gf + "&display=swap";
+    link.href = ["https://", "fonts.googleapis.com", "/css2?family=", preset.gf, "&display=swap"].join("");
     document.head.appendChild(link);
   }
 
-  function applyFontPreset(key) {
+  window.applyFontPreset = function (presetId) {
+    var preset = window.rmFontPresets.find(function (p) { return p.id === presetId; }) || window.rmFontPresets[0];
     var html = document.documentElement;
-    if (!key || key === "default" || !PRESETS[key]) {
+
+    if (preset.id === "main") {
       html.removeAttribute("data-rm-font");
       html.style.removeProperty("--rm-font-h1");
+      html.style.removeProperty("--rm-scale-h1");
+      html.style.removeProperty("--rm-weight-h1");
       html.style.removeProperty("--rm-font-sub");
+      html.style.removeProperty("--rm-scale-sub");
+      html.style.removeProperty("--rm-weight-sub");
       html.style.removeProperty("--rm-font-body");
       html.style.removeProperty("--rm-scale-body");
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      updateActiveItem("default");
-      return;
+      html.style.removeProperty("--rm-weight-body");
+      html.style.removeProperty("--rm-font-accent");
+      html.style.removeProperty("--rm-scale-accent");
+      html.style.removeProperty("--rm-weight-accent");
+    } else {
+      loadGoogleFontOnDemand(preset);
+      html.setAttribute("data-rm-font", preset.id);
+      html.style.setProperty("--rm-font-h1", "'" + preset.h1.font + "', sans-serif");
+      html.style.setProperty("--rm-scale-h1", preset.h1.scale);
+      html.style.setProperty("--rm-weight-h1", preset.h1.weight);
+      html.style.setProperty("--rm-font-sub", "'" + preset.sub.font + "', sans-serif");
+      html.style.setProperty("--rm-scale-sub", preset.sub.scale);
+      html.style.setProperty("--rm-weight-sub", preset.sub.weight);
+      html.style.setProperty("--rm-font-body", "'" + preset.body.font + "', sans-serif");
+      html.style.setProperty("--rm-scale-body", preset.body.scale);
+      html.style.setProperty("--rm-weight-body", preset.body.weight);
+      html.style.setProperty("--rm-font-accent", "'" + preset.accent.font + "', serif");
+      html.style.setProperty("--rm-scale-accent", preset.accent.scale);
+      html.style.setProperty("--rm-weight-accent", preset.accent.weight);
     }
 
-    var preset = PRESETS[key];
-    loadFontOnDemand(key);
-    html.setAttribute("data-rm-font", key);
-    html.style.setProperty("--rm-font-h1", preset.heading);
-    html.style.setProperty("--rm-font-sub", preset.heading);
-    html.style.setProperty("--rm-font-body", preset.body);
-    html.style.setProperty("--rm-scale-body", preset.scaleBody || "1");
-    try { localStorage.setItem(STORAGE_KEY, key); } catch (e) {}
-    updateActiveItem(key);
-  }
+    try {
+      localStorage.setItem("rm_font_preset_id", preset.id);
+    } catch (e) {}
 
-  function updateActiveItem(activeKey) {
-    var items = document.querySelectorAll(".radamerta-font-item");
-    items.forEach(function (item) {
-      if (item.getAttribute("data-font-key") === activeKey) {
-        item.classList.add("active-font");
-      } else {
-        item.classList.remove("active-font");
-      }
+    document.querySelectorAll(".radamerta-font-item").forEach(function (el) {
+      el.classList.toggle("active-font", el.getAttribute("data-preset") === preset.id);
     });
-  }
-
-  function buildFontMenu() {
-    if (document.getElementById("radamerta-font-menu")) return;
-
-    var menu = document.createElement("div");
-    menu.id = "radamerta-font-menu";
-    menu.setAttribute("role", "menu");
-
-    var header = document.createElement("div");
-    header.className = "radamerta-font-header";
-    header.textContent = "Pilih Gaya Huruf";
-    menu.appendChild(header);
-
-    var list = document.createElement("div");
-    list.className = "radamerta-font-list";
-
-    Object.keys(PRESETS).forEach(function (key) {
-      var p = PRESETS[key];
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "radamerta-font-item";
-      btn.setAttribute("data-font-key", key);
-      btn.innerHTML =
-        '<span class="radamerta-font-icon">' + (ICONS[p.icon] || "") + "</span>" +
-        '<span class="radamerta-font-sep">|</span>' +
-        '<span class="radamerta-font-label">' + p.name + "</span>";
-
-      btn.addEventListener("click", function () {
-        applyFontPreset(key);
-        menu.classList.remove("show");
-      });
-
-      list.appendChild(btn);
-    });
-
-    menu.appendChild(list);
-    document.body.appendChild(menu);
-  }
-
-  function positionMenu(btn, menu) {
-    var rect = btn.getBoundingClientRect();
-    var menuWidth = 225;
-    var left = rect.left + rect.width / 2 - menuWidth / 2;
-    if (left < 10) left = 10;
-    if (left + menuWidth > window.innerWidth - 10) {
-      left = window.innerWidth - menuWidth - 10;
-    }
-    var bottom = window.innerHeight - rect.top + 12;
-    menu.style.left = left + "px";
-    menu.style.bottom = bottom + "px";
-  }
-
-  // Terapkan langsung jika user pernah memilih preset sebelumnya
-  var savedPreset = null;
-  try { savedPreset = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-  if (savedPreset && PRESETS[savedPreset]) {
-    applyFontPreset(savedPreset);
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    buildFontMenu();
-    updateActiveItem(savedPreset && PRESETS[savedPreset] ? savedPreset : "default");
-
-    var fontBtn = document.getElementById("ra-font-btn");
-    var fontMenu = document.getElementById("radamerta-font-menu");
-    if (!fontBtn || !fontMenu) return;
-
-    fontBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var isOpen = fontMenu.classList.contains("show");
-      if (isOpen) {
-        fontMenu.classList.remove("show");
-      } else {
-        positionMenu(fontBtn, fontMenu);
-        fontMenu.classList.add("show");
-      }
-    });
-
-    document.addEventListener("click", function (e) {
-      if (!fontMenu.contains(e.target) && e.target !== fontBtn) {
-        fontMenu.classList.remove("show");
-      }
-    });
-
-    window.addEventListener("resize", function () {
-      if (fontMenu.classList.contains("show")) {
-        positionMenu(fontBtn, fontMenu);
-      }
-    });
-  });
+  };
 })();
 
 /* =========================================================
-   FITUR PILIH BAHASA (GOOGLE TRANSLATE ON-DEMAND)
+   2. GOOGLE TRANSLATE & UI POPUP (KLONING @V2.3)
    ========================================================= */
+function googleTranslateElementInit() {
+  if (!window.google || !window.google.translate) return;
+  new window.google.translate.TranslateElement(
+    {
+      pageLanguage: "id",
+      includedLanguages: "id,en,ar,zh-CN,ja,ko,jw,su,bbc",
+      autoDisplay: false
+    },
+    "google_translate_element"
+  );
+}
+
 (function () {
-  var LANGS = [
-    {
-      code: "id",
-      name: "Indonesia",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/></svg>'
-    },
-    {
-      code: "en",
-      name: "English",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#012169"/><path d="M0 0L24 24M24 0L0 24" stroke="#FFF" stroke-width="4"/><path d="M0 0L24 24M24 0L0 24" stroke="#C8102E" stroke-width="2"/><path d="M12 0V24M0 12H24" stroke="#FFF" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#C8102E" stroke-width="3.5"/></svg>'
-    },
-    {
-      code: "ar",
-      name: "العربية (Arab)",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#006C35"/><path d="M6 12H18M9 9H15M8 15H16" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>'
-    },
-    {
-      code: "ko",
-      name: "한국어 (Korea)",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#FFF"/><circle cx="12" cy="12" r="5" fill="#CD2E3A"/><path d="M12 12a2.5 2.5 0 0 1 5 0 5 5 0 0 1-10 0 2.5 2.5 0 0 0 5 0z" fill="#0047A0"/></svg>'
-    },
-    {
-      code: "ja",
-      name: "日本語 (Jepang)",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#FFF"/><circle cx="12" cy="12" r="5.5" fill="#BC002D"/></svg>'
-    },
-    {
-      code: "zh-CN",
-      name: "中文 (Mandarin)",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#DE2910"/><polygon points="6,4 7,7 10,7 7.5,9 8.5,12 6,10 3.5,12 4.5,9 2,7 5,7" fill="#FFDE00"/></svg>'
-    },
-    {
-      code: "jw",
-      name: "Basa Jawa",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#F5C518"/></svg>'
-    },
-    {
-      code: "su",
-      name: "Basa Sunda",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="12" fill="#CE1126"/><rect y="12" width="24" height="12" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#0279B0"/></svg>'
-    },
-    {
-      code: "bbc",
-      name: "Batak Toba",
-      flag: '<svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#FFFFFF"/><rect y="8" width="24" height="8" fill="#CE1126"/><rect y="16" width="24" height="8" fill="#111111"/></svg>'
-    }
-  ];
+  var gtSrc = ["https://", "translate.googleapis.com", "/translate_a/element.js?cb=googleTranslateElementInit"].join("");
 
-  var gtLoaded = false;
-
-  function getCookieLang() {
-    var match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
-    if (!match) return "id";
-    var parts = decodeURIComponent(match[1]).split("/");
-    return parts[2] || "id";
-  }
-
-  function setTranslateCookie(langCode) {
-    var host = window.location.hostname;
-    var domainParts = host.split(".");
-    var rootDomain = domainParts.length > 2 ? "." + domainParts.slice(-2).join(".") : "." + host;
-
-    if (langCode === "id") {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + host + ";";
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + rootDomain + ";";
-    } else {
-      var val = "/id/" + langCode;
-      document.cookie = "googtrans=" + val + "; path=/;";
-      document.cookie = "googtrans=" + val + "; path=/; domain=" + host + ";";
-      document.cookie = "googtrans=" + val + "; path=/; domain=" + rootDomain + ";";
+  function ensureGoogleTranslateScript() {
+    if (!document.querySelector('script[src*="translate_a/element.js"]')) {
+      var s = document.createElement("script");
+      s.src = gtSrc;
+      s.async = true;
+      document.head.appendChild(s);
     }
   }
 
-  window.googleTranslateElementInit = function () {
-    if (!window.google || !window.google.translate) return;
-    new window.google.translate.TranslateElement(
-      {
-        pageLanguage: "id",
-        includedLanguages: "id,en,ar,ko,ja,zh-CN,jw,su,bbc",
-        autoDisplay: false
-      },
-      "google_translate_element"
-    );
-  };
-
-  function loadGoogleTranslate(callback) {
-    if (gtLoaded) {
-      if (callback) callback();
-      return;
-    }
-    gtLoaded = true;
-    var s = document.createElement("script");
-    s.src = "https://google.com";
-    s.async = true;
-    s.onload = function () {
-      if (callback) setTimeout(callback, 400);
-    };
-    document.body.appendChild(s);
+  function getActiveLang() {
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/id\/([^;]+)/);
+    return m ? m[1] : "id";
   }
 
-  function triggerTranslate(langCode) {
-    setTranslateCookie(langCode);
-    updateActiveLang(langCode);
-
-    if (langCode === "id") {
-      var select = document.querySelector(".goog-te-combo");
-      if (select) {
-        select.value = "id";
-        select.dispatchEvent(new Event("change"));
-      }
-      window.location.reload();
-      return;
+  // Izinkan konten artikel & navigasi diterjemahkan, kecualikan brand/penulis
+  function normalizeTranslateTargets() {
+    document.documentElement.removeAttribute("translate");
+    document.documentElement.classList.remove("notranslate");
+    if (document.body) {
+      document.body.removeAttribute("translate");
+      document.body.classList.remove("notranslate");
     }
+    document
+      .querySelectorAll(
+        "header,nav,#navbar-section,.navbar,.navbar-nav,.nav-item,.nav-link,.dropdown-menu,.dropdown-item,.navbar-btn,article,.post-body,.post-title,main,footer"
+      )
+      .forEach(function (el) {
+        el.classList.remove("notranslate");
+        el.removeAttribute("translate");
+      });
+    document
+      .querySelectorAll(
+        '.navbar-brand,.header-logo,.site-title,.author-name,.post-author,[itemprop="author"],.fn,.vcard,.comment-author,a[rel="author"]'
+      )
+      .forEach(function (el) {
+        el.classList.add("notranslate");
+        el.setAttribute("translate", "no");
+      });
+  }
 
-    loadGoogleTranslate(function () {
-      var attempts = 0;
-      var timer = setInterval(function () {
-        attempts++;
-        var select = document.querySelector(".goog-te-combo");
-        if (select) {
-          clearInterval(timer);
-          select.value = langCode;
-          select.dispatchEvent(new Event("change"));
-        } else if (attempts > 25) {
-          clearInterval(timer);
-          window.location.reload();
+  function initMenus() {
+    normalizeTranslateTargets();
+
+    var savedLang = getActiveLang();
+    if (savedLang !== "id") {
+      ensureGoogleTranslateScript();
+      var tries = 0;
+      var poll = setInterval(function () {
+        tries++;
+        var combo = document.querySelector(".goog-te-combo");
+        if (combo && combo.options.length > 1) {
+          clearInterval(poll);
+          normalizeTranslateTargets();
+          if (combo.value !== savedLang) {
+            combo.value = savedLang;
+            combo.dispatchEvent(new Event("change"));
+          }
         }
-      }, 200);
-    });
-  }
-
-  function updateActiveLang(activeCode) {
-    var items = document.querySelectorAll(".eduzaid-lang-item");
-    items.forEach(function (item) {
-      if (item.getAttribute("data-lang") === activeCode) {
-        item.classList.add("active-lang");
-      } else {
-        item.classList.remove("active-lang");
-      }
-    });
-  }
-
-  function buildLangMenu() {
-    if (document.getElementById("eduzaid-lang-menu")) return;
-
-    var menu = document.createElement("div");
-    menu.id = "eduzaid-lang-menu";
-    menu.className = "notranslate";
-    menu.setAttribute("translate", "no");
-    menu.setAttribute("role", "menu");
-
-    var header = document.createElement("div");
-    header.className = "eduzaid-lang-header";
-    header.textContent = "Pilih Bahasa";
-    menu.appendChild(header);
-
-    var list = document.createElement("div");
-    list.className = "eduzaid-lang-list";
-
-    LANGS.forEach(function (lang) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "eduzaid-lang-item";
-      btn.setAttribute("data-lang", lang.code);
-      btn.innerHTML =
-        '<span class="eduzaid-lang-flag">' + lang.flag + "</span>" +
-        '<span class="eduzaid-lang-sep">|</span>' +
-        '<span class="eduzaid-lang-label">' + lang.name + "</span>";
-
-      btn.addEventListener("click", function () {
-        triggerTranslate(lang.code);
-        menu.classList.remove("show");
-      });
-
-      list.appendChild(btn);
-    });
-
-    menu.appendChild(list);
-    document.body.appendChild(menu);
-  }
-
-  function positionMenu(btn, menu) {
-    var rect = btn.getBoundingClientRect();
-    var menuWidth = 225;
-    var left = rect.left + rect.width / 2 - menuWidth / 2;
-    if (left < 10) left = 10;
-    if (left + menuWidth > window.innerWidth - 10) {
-      left = window.innerWidth - menuWidth - 10;
-    }
-    var bottom = window.innerHeight - rect.top + 12;
-    menu.style.left = left + "px";
-    menu.style.bottom = bottom + "px";
-  }
-
-  // Muat Google Translate otomatis hanya jika cookie terjemahan non-ID sedang aktif
-  var currentLang = getCookieLang();
-  if (currentLang && currentLang !== "id") {
-    loadGoogleTranslate();
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    buildLangMenu();
-    updateActiveLang(currentLang);
-
-    var langBtn = document.getElementById("ra-translate-btn");
-    var langMenu = document.getElementById("eduzaid-lang-menu");
-    var fontMenu = document.getElementById("radamerta-font-menu");
-    if (!langBtn || !langMenu) return;
-
-    langBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      // Tutup menu font jika sedang terbuka agar tidak bertumpuk
-      if (fontMenu) fontMenu.classList.remove("show");
-
-      var isOpen = langMenu.classList.contains("show");
-      if (isOpen) {
-        langMenu.classList.remove("show");
-      } else {
-        positionMenu(langBtn, langMenu);
-        langMenu.classList.add("show");
-      }
-    });
-
-    // Pastikan saat tombol font diklik, menu bahasa juga ikut tertutup
-    var fontBtn = document.getElementById("ra-font-btn");
-    if (fontBtn) {
-      fontBtn.addEventListener("click", function () {
-        langMenu.classList.remove("show");
-      });
+        if (tries > 40) clearInterval(poll);
+      }, 250);
     }
 
-    document.addEventListener("click", function (e) {
-      if (!langMenu.contains(e.target) && e.target !== langBtn) {
-        langMenu.classList.remove("show");
-      }
-    });
+    // Terapkan preset font tersimpan
+    var savedPreset = "main";
+    try {
+      savedPreset = localStorage.getItem("rm_font_preset_id") || "main";
+    } catch (e) {}
+    window.applyFontPreset(savedPreset);
 
-    window.addEventListener("resize", function () {
-      if (langMenu.classList.contains("show")) {
-        positionMenu(langBtn, langMenu);
-      }
-    });
-  });
+    // Bangun Popup Pilih Font
+    if (!document.getElementById("radamerta-font-menu")) {
+      var fontMenu = document.createElement("div");
+      fontMenu.id = "radamerta-font-menu";
+      fontMenu.className = "notranslate";
+      fontMenu.setAttribute("translate", "no");
+
+      var fontHeader = document.createElement("div");
+      fontHeader.className = "eduzaid-lang-header";
+      fontHeader.textContent = "Pilih Gaya Huruf";
+      fontMenu.appendChild(fontHeader);
+
+      var fontList = document.createElement("div");
+      fontList.className = "radamerta-font-list";
+
+      window.rmFontPresets.forEach(function (preset) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "radamerta-font-item" + (savedPreset === preset.id ? " active-font" : "");
+        btn.setAttribute("data-preset", preset.id);
+        btn.innerHTML =
+          '<span class="radamerta-font-icon">' +
+          preset.icon +
+          '</span><span class="radamerta-font-sep">|</span><span class="radamerta-font-label">' +
+          preset.name +
+          "</span>";
+        btn.onclick = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          fontMenu.classList.remove("show");
+          window.applyFontPreset(preset.id);
+        };
+        fontList.appendChild(btn);
+      });
+
+      fontMenu.appendChild(fontList);
+      document.body.appendChild(fontMenu);
+    }
+
+    // Bangun Popup Pilih Bahasa
+    if (!document.getElementById("eduzaid-lang-menu")) {
+      var flags = {
+        id: '<svg viewBox="0 0 32 32"><rect width="32" height="16" fill="#CE1126"/><rect y="16" width="32" height="16" fill="#FFF"/></svg>',
+        gb: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#012169"/><path d="M0,0L32,32M32,0L0,32" stroke="#FFF" stroke-width="5"/><path d="M0,0L32,32M32,0L0,32" stroke="#C8102E" stroke-width="3"/><path d="M16,0V32M0,16H32" stroke="#FFF" stroke-width="8"/><path d="M16,0V32M0,16H32" stroke="#C8102E" stroke-width="5"/></svg>',
+        sa: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#006C35"/><path d="M8,13H24M11,17H21" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><path d="M9,21H23" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        cn: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DE2910"/><polygon points="8,5 9.2,8.5 13,8.5 9.9,10.7 11.1,14.2 8,12 4.9,14.2 6.1,10.7 3,8.5 6.8,8.5" fill="#FFDE00"/><circle cx="15" cy="5" r="1" fill="#FFDE00"/><circle cx="17" cy="8" r="1" fill="#FFDE00"/><circle cx="17" cy="12" r="1" fill="#FFDE00"/><circle cx="15" cy="15" r="1" fill="#FFDE00"/></svg>',
+        jp: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFF"/><circle cx="16" cy="16" r="7.5" fill="#BC002D"/></svg>',
+        kr: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFF"/><circle cx="16" cy="16" r="7.5" fill="#CD2E3A"/><path d="M16,8.5A3.75,3.75 0 0,1 16,16A3.75,3.75 0 0,0 16,23.5A7.5,7.5 0 0,1 16,8.5Z" fill="#0047A0"/><path d="M6,8L10,5M22,5L26,8M6,24L10,27M22,27L26,24" stroke="#000" stroke-width="2"/></svg>'
+      };
+
+      var languages = [
+        { c: "id", n: "Indonesia", g: flags.id },
+        { c: "en", n: "English", g: flags.gb },
+        { c: "ar", n: "العربية (Arab)", g: flags.sa },
+        { c: "zh-CN", n: "中文 (Mandarin)", g: flags.cn },
+        { c: "ja", n: "日本語 (Jepang)", g: flags.jp },
+        { c: "ko", n: "한국어 (Korea)", g: flags.kr },
+        { c: "jw", n: "Basa Jawa", g: flags.id },
+        { c: "su", n: "Basa Sunda", g: flags.id },
+        { c: "bbc", n: "Batak Toba", g: flags.id }
+      ];
+
+      var langMenu = document.createElement("div");
+      langMenu.id = "eduzaid-lang-menu";
+      langMenu.className = "notranslate";
+      langMenu.setAttribute("translate", "no");
+
+      var langHeader = document.createElement("div");
+      langHeader.className = "eduzaid-lang-header";
+      langHeader.textContent = "Pilih Bahasa";
+      langMenu.appendChild(langHeader);
+
+      var langList = document.createElement("div");
+      langList.className = "eduzaid-lang-list";
+
+      languages.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "eduzaid-lang-item" + (savedLang === item.c ? " active-lang" : "");
+        btn.setAttribute("data-lang", item.c);
+        btn.innerHTML =
+          '<span class="eduzaid-lang-flag">' +
+          item.g +
+          '</span><span class="eduzaid-lang-sep">|</span><span class="eduzaid-lang-label">' +
+          item.n +
+          "</span>";
+
+        btn.onclick = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          langMenu.classList.remove("show");
+
+          var host = location.hostname;
+          var parts = host.split(".");
+          var rootDomain = parts.length > 1 ? "." + parts.slice(-2).join(".") : host;
+
+          if (item.c === "id") {
+            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;";
+            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + host + ";";
+            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + rootDomain + ";";
+            location.reload();
+            return;
+          }
+
+          document.cookie = "googtrans=/id/" + item.c + ";path=/;";
+          document.cookie = "googtrans=/id/" + item.c + ";path=/;domain=" + host + ";";
+          document.cookie = "googtrans=/id/" + item.c + ";path=/;domain=" + rootDomain + ";";
+          normalizeTranslateTargets();
+
+          document.querySelectorAll(".eduzaid-lang-item").forEach(function (el) {
+            el.classList.toggle("active-lang", el.getAttribute("data-lang") === item.c);
+          });
+
+          ensureGoogleTranslateScript();
+          var attempts = 0;
+          var waitCombo = setInterval(function () {
+            attempts++;
+            var combo = document.querySelector(".goog-te-combo");
+            if (combo && combo.options.length > 1) {
+              clearInterval(waitCombo);
+              combo.value = item.c;
+              combo.dispatchEvent(new Event("change"));
+            } else if (attempts > 30) {
+              clearInterval(waitCombo);
+              location.reload();
+            }
+          }, 200);
+        };
+
+        langList.appendChild(btn);
+      });
+
+      langMenu.appendChild(langList);
+      document.body.appendChild(langMenu);
+    }
+
+    function positionPopup(btn, menu) {
+      var rect = btn.getBoundingClientRect();
+      var nav = document.getElementById("navfloat");
+      var navRect = nav ? nav.getBoundingClientRect() : rect;
+      var topRef = Math.max(navRect.top, rect.top);
+      var bottom = window.innerHeight - topRef + 10;
+      var width = 220;
+      var left = rect.left + rect.width / 2 - width / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+      menu.style.top = "auto";
+      menu.style.right = "auto";
+      menu.style.bottom = Math.max(12, bottom) + "px";
+      menu.style.left = left + "px";
+    }
+
+    document.addEventListener(
+      "click",
+      function (e) {
+        var fontBtn = e.target.closest("#ra-font-btn");
+        var langBtn = e.target.closest("#ra-translate-btn");
+        var fontMenu = document.getElementById("radamerta-font-menu");
+        var langMenu = document.getElementById("eduzaid-lang-menu");
+
+        if (fontBtn) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (langMenu) langMenu.classList.remove("show");
+          if (fontMenu) {
+            positionPopup(fontBtn, fontMenu);
+            fontMenu.classList.toggle("show");
+          }
+          return;
+        }
+        if (langBtn) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (fontMenu) fontMenu.classList.remove("show");
+          if (langMenu) {
+            positionPopup(langBtn, langMenu);
+            langMenu.classList.toggle("show");
+          }
+          return;
+        }
+        if (fontMenu && !fontMenu.contains(e.target)) fontMenu.classList.remove("show");
+        if (langMenu && !langMenu.contains(e.target)) langMenu.classList.remove("show");
+      },
+      true
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMenus);
+  } else {
+    initMenus();
+  }
+  window.addEventListener("load", normalizeTranslateTargets);
 })();
