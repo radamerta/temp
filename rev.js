@@ -692,14 +692,10 @@ function generateRadamertaPDF() {
   const uniqueFonts = [...new Set([fp.h1.font, fp.sub.font, fp.body.font, fp.accent.font])]
     .map((f) => encodeURIComponent(f).replace(/%20/g, "+") + ":ital,wght@0,400;0,600;0,700;1,400")
     .join("&family=");
-
-const uniqueFonts = [...new Set([fp.h1.font, fp.sub.font, fp.body.font, fp.accent.font])]
-    .map((f) => f.replace(/ /g, "+"))
-    .join("&family=");
-  const pdfFontLink = `<link href="https://fonts.googleapis.com/css2?family=${uniqueFonts}&display=swap" rel="stylesheet">`;
+  const pdfFontLink = `<link href="https://googleapis.com{uniqueFonts}&display=swap" rel="stylesheet">`;
   const dirAttr = activeLang === "ar" ? 'dir="rtl"' : 'dir="ltr"';
 
-  const pdfHtml = `<!DOCTYPE html>
+   const pdfHtml = `<!DOCTYPE html>
 <html lang="${activeLang}" ${dirAttr}>
 <head>
 <meta charset="UTF-8">
