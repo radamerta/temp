@@ -828,9 +828,6 @@ body {
     padding-top: 0.4rem !important;
     padding-bottom: 0.4rem !important;
   }
-  #header-section {
-    max-width: calc(100% - 135px) !important;
-  }
   #header-section .navbar-img {
     height: 28px !important;
   }
@@ -853,58 +850,7 @@ body {
   }
 }
 
-/* 2. Ikon Search & Dark/Light Mode (Estetik & Kontras) */
-.navbar-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-}
-.navbar-btn .navfloat-item {
-  display: inline-flex !important;
-  align-items: center !important;
-}
-.rm-header-icon {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 34px !important;
-  height: 34px !important;
-  padding: 5px !important;
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 8px !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-}
-.rm-header-icon:hover {
-  background-color: rgba(255, 255, 255, 0.16) !important;
-  border-color: rgba(245, 197, 24, 0.75) !important;
-  color: #F5C518 !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
-}
-.rm-header-icon .svg-icon {
-  width: 18px !important;
-  height: 18px !important;
-  fill: currentColor !important;
-}
-[data-bs-theme="light"] .rm-header-icon .i-light,
-[data-bs-theme="dark"] .rm-header-icon .i-dark {
-  display: none !important;
-}
-[data-bs-theme="light"] .rm-header-icon .i-dark,
-[data-bs-theme="dark"] .rm-header-icon .i-light {
-  display: inline-block !important;
-}
-
-@media (min-width: 1280px) {
-  .navbar-btn {
-    margin-left: 10px !important;
-  }
-}
-
-/* 3. Menu Navigasi & Sub-Menu Menyamping (Desktop, Tablet & Mobile) */
+/* 2. Menu Navigasi & Sub-Menu Menyamping (Desktop, Tablet & Mobile) */
 @media (min-width: 1200px) {
   #navbar-section .navbar-nav {
     display: flex !important;
@@ -1185,5 +1131,130 @@ body {
     width: 17px !important;
     height: 17px !important;
     fill: currentColor !important;
+  }
+}
+
+/* =========================================================
+   NAVFLOAT 7 IKON SIMETRIS DENGAN EFEK KACA (GLASSMORPHISM)
+   ========================================================= */
+
+/* Container Navfloat Melayang */
+#navfloat {
+  background: rgba(15, 23, 66, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 30px rgba(6, 11, 38, 0.42) !important;
+  padding: 6px 10px !important;
+  border-radius: 16px !important;
+  gap: 6px !important;
+  width: max-content !important;
+  max-width: calc(100vw - 16px) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 14px !important;
+  transform: translateX(-50%) !important;
+  z-index: 1050 !important;
+}
+
+#navfloat .navfloat-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+/* Efek Kaca (Glass Button) untuk Semua 7 Ikon */
+#navfloat .rm-glass-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+#navfloat .rm-glass-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(245, 197, 24, 0.85) !important;
+  color: #F5C518 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Aksen Spesial pada Tombol AI di Tengah */
+#navfloat .rm-glass-btn.rm-glass-ai {
+  background: linear-gradient(145deg, rgba(245, 197, 24, 0.22) 0%, rgba(217, 138, 28, 0.18) 100%) !important;
+  border-color: rgba(245, 197, 24, 0.55) !important;
+  color: #F5C518 !important;
+}
+#navfloat .rm-glass-btn.rm-glass-ai:hover {
+  background: #F5C518 !important;
+  color: #0A2540 !important;
+}
+
+#navfloat .rm-glass-btn .svg-icon {
+  width: 19px !important;
+  height: 19px !important;
+  fill: currentColor !important;
+}
+
+/* Toggle Ikon Dark/Light Mode di dalam Navfloat */
+[data-bs-theme="light"] #navfloat .i-darkmode .i-light,
+[data-bs-theme="dark"] #navfloat .i-darkmode .i-dark {
+  display: none !important;
+}
+[data-bs-theme="light"] #navfloat .i-darkmode .i-dark,
+[data-bs-theme="dark"] #navfloat .i-darkmode .i-light {
+  display: inline-block !important;
+}
+
+/* Responsif untuk Layar HP Kecil (< 400px) */
+@media (max-width: 400px) {
+  #navfloat {
+    padding: 5px 7px !important;
+    gap: 4px !important;
+    border-radius: 14px !important;
+  }
+  #navfloat .rm-glass-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+  }
+  #navfloat .rm-glass-btn .svg-icon {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+
+/* Dukungan Saat Tombol Menu Navfloat Diklik di Desktop / Halaman Tanpa Header */
+@media (min-width: 1200px) {
+  #header-section {
+    max-width: none !important;
+  }
+  #navbar-section.collapse.show {
+    display: block !important;
+    position: fixed !important;
+    bottom: 72px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background: rgba(15, 23, 66, 0.96) !important;
+    backdrop-filter: blur(14px) !important;
+    padding: 10px 18px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(245, 197, 24, 0.4) !important;
+    box-shadow: 0 12px 32px rgba(6, 11, 38, 0.5) !important;
+    z-index: 1055 !important;
+    width: auto !important;
+    max-width: 92vw !important;
   }
 }
