@@ -1030,3 +1030,46 @@ document.addEventListener("click", function (e) {
   }
 });
 
+/* =========================================================
+   4. AUTO-CLOSE MENU MOBILE & BACK-TO-TOP
+   ========================================================= */
+(function () {
+  document.addEventListener("click", function (e) {
+    var navCollapse = document.getElementById("navbar-section");
+    if (!navCollapse || !navCollapse.classList.contains("show")) return;
+
+    var clickedInsideNav = navCollapse.contains(e.target);
+    var clickedToggler = e.target.closest('[data-bs-target="#navbar-section"], .i-menu');
+
+    if (!clickedInsideNav && !clickedToggler) {
+      if (window.bootstrap && window.bootstrap.Collapse) {
+        var bsCollapse = window.bootstrap.Collapse.getOrCreateInstance(navCollapse, { toggle: false });
+        bsCollapse.hide();
+      } else {
+        navCollapse.classList.remove("show");
+      }
+    }
+  });
+
+  function initBtt() {
+    var bttBtn = document.getElementById("bttBtn");
+    if (!bttBtn) return;
+
+    function toggleBtt() {
+      if (window.scrollY > 280) {
+        bttBtn.classList.add("show");
+      } else {
+        bttBtn.classList.remove("show");
+      }
+    }
+
+    window.addEventListener("scroll", toggleBtt, { passive: true });
+    toggleBtt();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBtt);
+  } else {
+    initBtt();
+  }
+})();
