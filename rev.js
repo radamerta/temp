@@ -467,208 +467,508 @@ function googleTranslateElementInit() {
 })();
 
 /* =========================================================
-   3. FITUR UNDUH ARTIKEL PDF (ON-DEMAND + #rm-pdf-data)
+   3. FITUR UNDUH ARTIKEL PDF (KLONING NATIVE PRINT @V2.3)
    ========================================================= */
-(function () {
-  var HTML2PDF_CDN = [
-    "https://",
-    "cloudflare.com",
-    "/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
-  ].join("");
+function generateRadamertaPDF() {
+  const btn = document.getElementById("btnDownloadPdf");
+  if (!btn) return;
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = '<span style="font-size:12px;font-weight:700;">Menyiapkan PDF...</span>';
+  btn.disabled = true;
 
-  function loadHtml2Pdf(callback) {
-    if (window.html2pdf) {
-      callback();
-      return;
-    }
-    var existing = document.querySelector('script[src*="html2pdf"]');
-    if (existing) {
-      existing.addEventListener("load", callback);
-      return;
-    }
-    var script = document.createElement("script");
-    script.src = HTML2PDF_CDN;
-    script.async = true;
-    script.onload = callback;
-    script.onerror = function () {
-      alert("Gagal memuat modul PDF. Periksa koneksi internet Anda dan coba lagi.");
-      resetPdfButton();
-    };
-    document.head.appendChild(script);
-  }
-
-  function resetPdfButton() {
-    var btn = document.getElementById("btnDownloadPdf");
-    if (!btn) return;
-    btn.disabled = false;
-    btn.innerHTML =
-      '<svg class="svg-icon fs-3"><use xlink:href="#download"/></svg><span>Unduh PDF</span>';
-  }
-
-  function getText(id, fallback) {
-    var el = document.getElementById(id);
-    return el && el.textContent.trim() ? el.textContent.trim() : (fallback || "");
-  }
-
-  function getHtml(id) {
-    var el = document.getElementById(id);
-    return el ? el.innerHTML.trim() : "";
-  }
-
-  function getUiLabel(key, fallback) {
-    var el = document.querySelector('#rm-data-ui [data-key="' + key + '"]');
-    return el && el.textContent.trim() ? el.textContent.trim() : fallback;
-  }
-
-  function sanitizeFilename(title) {
-    return (
-      (title || "artikel-radamerta")
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .trim()
-        .replace(/\s+/g, "-")
-        .substring(0, 75) + ".pdf"
-    );
-  }
-
-  window.generateRadamertaPDF = function () {
-    var btn = document.getElementById("btnDownloadPdf");
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = "<span>Menyiapkan PDF...</span>";
-    }
-
-    loadHtml2Pdf(function () {
-      var contentEl = document.querySelector("#article-content, .post-body");
-      var headlineSection = document.getElementById("article-headline");
-
-      if (!contentEl) {
-        alert("Konten artikel tidak ditemukan.");
-        resetPdfButton();
-        return;
-      }
-
-      var siteName = getText("rm-data-sitename", "RADAMERTA.ID");
-      var tagline = getText("rm-data-tagline", "");
-      var titleText = getText(
-        "rm-data-posttitle",
-        (document.querySelector("#main-heading, h1") || {}).textContent || document.title
-      );
-      var descText = getText(
-        "rm-data-subtitle",
-        (document.querySelector("#article-headline p") || {}).textContent || ""
-      );
-      var authorText = getText("rm-data-author", "Admin");
-      var dateText = getText("rm-data-date", "");
-      var labelsText = getText("rm-data-labels", "-");
-      var disclaimerHtml = getHtml("rm-data-disclaimer");
-      var contributorHtml = getHtml("rm-data-contributor");
-      var heroUrl = headlineSection ? headlineSection.getAttribute("data-bg") : "";
-
-      // Kloning isi artikel & bersihkan elemen pengganggu
-      var clonedBody = contentEl.cloneNode(true);
-      clonedBody
-        .querySelectorAll(
-          "script, style, ins, iframe, .adsbygoogle, #table-of-contents, .toc-container, #article-share, #article-topics, .rm-pdf-save-bar, #rm-pdf-data, button, .btn"
-        )
-        .forEach(function (el) {
-          el.remove();
-        });
-
-      clonedBody.querySelectorAll("img").forEach(function (img) {
-        var lazySrc = img.getAttribute("data-src") || img.getAttribute("data-original");
-        if (lazySrc) img.setAttribute("src", lazySrc);
-        img.removeAttribute("loading");
-      });
-
-      // Rakit struktur dokumen PDF
-      var container = document.createElement("div");
-      container.className = "rm-pdf-wrapper notranslate";
-
-      var activePresetId = null;
-      try {
-        activePresetId = localStorage.getItem("rm_font_preset_id");
-      } catch (e) {}
-      if (activePresetId && window.rmFontPresets) {
-        var preset = window.rmFontPresets.find(function (p) {
-          return p.id === activePresetId;
-        });
-        if (preset && preset.body && preset.body.font) {
-          container.style.setProperty("font-family", "'" + preset.body.font + "', sans-serif", "important");
-        }
-      }
-
-      var headerHtml = [
-        '<div class="rm-pdf-header">',
-        "  <div>",
-        '    <div class="rm-pdf-brand">' + siteName + "</div>",
-        tagline ? '    <div class="rm-pdf-tagline">' + tagline + "</div>" : "",
-        "  </div>",
-        '  <span class="rm-pdf-badge">ARSIP ARTIKEL PDF</span>',
-        "</div>",
-        '<h1 class="rm-pdf-title">' + titleText + "</h1>",
-        descText ? '<p class="rm-pdf-desc">' + descText + "</p>" : "",
-        heroUrl ? '<img class="rm-pdf-hero" crossorigin="anonymous" src="' + heroUrl + '"/>' : ""
-      ].join("\n");
-
-      container.innerHTML = headerHtml;
-
-      var bodyWrap = document.createElement("div");
-      bodyWrap.className = "rm-pdf-body";
-      bodyWrap.appendChild(clonedBody);
-      container.appendChild(bodyWrap);
-
-      // Bagian Tentang Kami & Informasi Dokumen (#rm-pdf-data)
-      var infoBox = document.createElement("div");
-      infoBox.className = "rm-pdf-info-box";
-      infoBox.innerHTML = [
-        '<div class="rm-pdf-info-heading">' + getUiLabel("aboutHeading", "Tentang Kami & Informasi Dokumen") + "</div>",
-        '<table class="rm-pdf-meta-table">',
-        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblTitle", "Judul Artikel") + '</td><td class="rm-pdf-meta-val">' + titleText + "</td></tr>",
-        descText ? '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblSubtitle", "Sub Judul / Ringkasan") + '</td><td class="rm-pdf-meta-val">' + descText + "</td></tr>" : "",
-        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblAuthor", "Nama Penulis") + '</td><td class="rm-pdf-meta-val">' + authorText + "</td></tr>",
-        dateText ? '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblDate", "Tanggal Posting") + '</td><td class="rm-pdf-meta-val">' + dateText + "</td></tr>" : "",
-        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblLabels", "Label / Tag") + '</td><td class="rm-pdf-meta-val">' + labelsText + "</td></tr>",
-        '  <tr><td class="rm-pdf-meta-key">' + getUiLabel("lblUrl", "Tautan Artikel (URL)") + '</td><td class="rm-pdf-meta-val">' + window.location.href + "</td></tr>",
-        "</table>",
-        disclaimerHtml ? '<div class="rm-pdf-notice rm-pdf-disclaimer">' + disclaimerHtml + "</div>" : "",
-        contributorHtml ? '<div class="rm-pdf-notice rm-pdf-contributor">' + contributorHtml + "</div>" : ""
-      ].join("\n");
-      container.appendChild(infoBox);
-
-      var opt = {
-        margin: [10, 10, 12, 10],
-        filename: sanitizeFilename(titleText),
-        image: { type: "jpeg", quality: 0.95 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          scrollY: 0
-        },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-      };
-
-      window
-        .html2pdf()
-        .set(opt)
-        .from(container)
-        .save()
-        .then(function () {
-          resetPdfButton();
-        })
-        .catch(function () {
-          resetPdfButton();
-        });
-    });
+  const getActiveLang = () => {
+    const cookieMatch = document.cookie.match(/googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
+    if (cookieMatch && cookieMatch[1]) return cookieMatch[1].toLowerCase();
+    return (document.documentElement.lang || "id").toLowerCase();
   };
 
-  document.addEventListener("click", function (e) {
-    var pdfBtn = e.target.closest("#btnDownloadPdf");
-    if (pdfBtn) {
-      e.preventDefault();
-      window.generateRadamertaPDF();
+  const activeLang = getActiveLang();
+  const uiDict = {
+    en: {
+      aboutHeading: "About Us & Document Information",
+      lblTitle: "Article Title",
+      lblSubtitle: "Subtitle / Summary",
+      lblAuthor: "Author Name",
+      lblDate: "Published Date",
+      lblLabels: "Labels / Tags",
+      lblUrl: "Article Link (URL)",
+      disclaimer:
+        "<strong>Information Validation & Accuracy Notice:</strong> Readers are advised not to immediately take all information in this article at face value, but rather to validate, verify, and cross-check from various reliable sources for depth and accuracy of information (except for established basic educational materials).",
+      contributor:
+        '<strong>Collaboration & Writer Contributors:</strong> Have an interesting idea or want to submit your writing? Send your manuscript to <a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>. Read the complete guidelines, article acceptance terms, and fee/royalty details per article type at <a href="https://radamerta.id">https://radamerta.id</a>.'
+    },
+    ar: {
+      aboutHeading: "معلومات عنا وبيانات المستند",
+      lblTitle: "عنوان المقال",
+      lblSubtitle: "العنوان الفرعي / الملخص",
+      lblAuthor: "اسم الكاتب",
+      lblDate: "تاريخ النشر",
+      lblLabels: "التصنيفات / الوسوم",
+      lblUrl: "رابط المقال (URL)",
+      disclaimer:
+        "<strong>ملاحظة التحقق ودقة المعلومات:</strong> يُنصح القراء بعدم تصديق جميع المعلومات الواردة في هذا المقال بشكل مطلق، بل التحقق منها ومراجعتها من مصادر موثوقة مختلفة لضمان عمق المعلومات ودقتها (باستثناء المواد التعليمية الأساسية الثابتة).",
+      contributor:
+        '<strong>التعاون والمساهمون في الكتابة:</strong> هل لديك فكرة مثيرة للاهتمام أو ترغب في إرسال مقالك؟ أرسل مسودتك إلى البريد الإلكتروني <a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>. اقرأ الدليل الكامل وشروط قبول المقالات وتفاصيل المكافآت لكل نوع من المقالات عبر <a href="https://radamerta.id">https://radamerta.id</a>.'
+    },
+    ko: {
+      aboutHeading: "소개 및 문서 정보",
+      lblTitle: "게시물 제목",
+      lblSubtitle: "부제목 / 요약",
+      lblAuthor: "작성자 이름",
+      lblDate: "게시일",
+      lblLabels: "라벨 / 태그",
+      lblUrl: "게시물 링크 (URL)",
+      disclaimer:
+        "<strong>정보 검증 및 정확성 안내:</strong> 독자 여러분께서는 본 게시물의 모든 정보를 무조건적으로 신뢰하기보다, 정보의 깊이와 정확성을 위해 다양한 신뢰할 수 있는 출처를 통해 교차 검증하실 것을 권장합니다 (이미 검증된 기초 교육 자료 제외).",
+      contributor:
+        '<strong>협업 및 기고 작가 안내:</strong> 흥미로운 아이디어가 있거나 글을 기고하고 싶으신가요? <a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>으로 원고를 보내주세요. 전체 가이드라인, 원고 채택 기준 및 유형별 원고료 상세 안내는 <a href="https://radamerta.id">https://radamerta.id</a>에서 확인하실 수 있습니다.'
+    },
+    ja: {
+      aboutHeading: "当サイトについて・ドキュメント情報",
+      lblTitle: "記事タイトル",
+      lblSubtitle: "サブタイトル / 概要",
+      lblAuthor: "著者名",
+      lblDate: "公開日",
+      lblLabels: "ラベル / タグ",
+      lblUrl: "記事URL",
+      disclaimer:
+        "<strong>情報の検証と正確性に関するご注意：</strong>本記事のすべての情報を鵜呑みにせず、情報の深さと正確性を確保するために、信頼できる複数の情報源から事実確認（クロスチェック）を行うことをお勧めします（確立された基礎教育資料を除く）。",
+      contributor:
+        '<strong>コラボレーション・寄稿ライター募集：</strong>魅力的なアイデアや記事の投稿をご希望ですか？<a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>まで原稿をお送りください。ガイドライン、採用基準、記事の種類ごとの報酬詳細は <a href="https://radamerta.id">https://radamerta.id</a> をご覧ください。'
+    },
+    "zh-cn": {
+      aboutHeading: "关于我们与文档信息",
+      lblTitle: "文章标题",
+      lblSubtitle: "副标题 / 摘要",
+      lblAuthor: "作者姓名",
+      lblDate: "发布日期",
+      lblLabels: "标签 / 关键词",
+      lblUrl: "文章链接 (URL)",
+      disclaimer:
+        "<strong>信息验证与准确性提示：</strong>建议读者不要盲目轻信本文中的所有信息，而应通过多种可靠来源进行核实与交叉验证，以确保信息的深度与准确性（已公认的基础教育资料除外）。",
+      contributor:
+        '<strong>合作与撰稿人招募：</strong>有精彩的创意或想投稿您的文章吗？请将稿件发送至邮箱 <a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>。有关完整投稿指南、录用标准及各类文章稿酬明细，请访问 <a href="https://radamerta.id">https://radamerta.id</a>。'
     }
+  };
+
+  const langBase = activeLang.split("-")[0];
+  const dict = uiDict[activeLang] || uiDict[langBase] || null;
+
+  const getTxt = (id, fallback = "") => {
+    const el = document.getElementById(id);
+    return el && el.innerText.trim() ? el.innerText.trim() : fallback;
+  };
+
+  const getUi = (key, fallbackId) => {
+    const el = document.querySelector(`#rm-data-ui [data-key="${key}"]`);
+    const domText = el && el.innerText.trim() ? el.innerText.trim() : fallbackId;
+    if (activeLang !== "id" && domText === fallbackId && dict && dict[key]) {
+      return dict[key];
+    }
+    return domText;
+  };
+
+  const siteName = getTxt("rm-data-sitename", "Radamerta");
+  const siteUrl = window.location.origin;
+  const postUrl = window.location.href;
+  const footerTaglineEl = document.querySelector("#HTML0019 p.fst-italic");
+  const tagline = footerTaglineEl
+    ? footerTaglineEl.innerText.trim()
+    : getTxt("rm-data-tagline", "Digital Space for Learning & Sharing");
+
+  const headerLogoEl = document.querySelector("#header-section img.navbar-img, #header-section img");
+  let logoUrl = "";
+  if (headerLogoEl) {
+    logoUrl = headerLogoEl.getAttribute("data-src") || headerLogoEl.src || "";
+  }
+
+  let siteDescHtml = "";
+  const footerWidgetEl = document.querySelector("#HTML0019");
+  if (footerWidgetEl) {
+    const clonedFooter = footerWidgetEl.cloneNode(true);
+    clonedFooter.querySelectorAll("h2, p.fst-italic").forEach((el) => el.remove());
+    siteDescHtml = clonedFooter.innerText.trim();
+  }
+  if (!siteDescHtml) {
+    siteDescHtml =
+      "Ruang digital terbuka untuk belajar, bertumbuh, dan berbagi gagasan seputar edukasi, teknologi, kreativitas, serta koleksi produk digital praktis.";
+  }
+
+  const titleEl = document.getElementById("main-heading") || document.querySelector("h1");
+  const postTitle = titleEl ? titleEl.innerText.trim() : getTxt("rm-data-posttitle", document.title);
+
+  const headlineSubEl = document.querySelector("#article-headline p");
+  const metaDescTag = document.querySelector('meta[name="description"]');
+  let subTitle = headlineSubEl ? headlineSubEl.innerText.trim() : getTxt("rm-data-subtitle", "");
+  if (!subTitle && metaDescTag) {
+    subTitle = metaDescTag.getAttribute("content") || "-";
+  }
+  if (!subTitle) subTitle = "-";
+
+  const authorName = getTxt("rm-data-author", "Radamerta");
+  const postDate = getTxt("rm-data-date", "-");
+  const postLabels = getTxt("rm-data-labels", "-");
+
+  const disclaimerEl = document.getElementById("rm-data-disclaimer");
+  const domDisclaimer = disclaimerEl ? disclaimerEl.innerHTML : "";
+  const isDisclaimerTranslated = domDisclaimer && !domDisclaimer.includes("Pembaca disarankan untuk tidak serta-merta");
+  const disclaimerHtml =
+    activeLang !== "id" && !isDisclaimerTranslated && dict
+      ? dict.disclaimer
+      : domDisclaimer ||
+        "<strong>Catatan Validasi &amp; Akurasi Informasi:</strong> Pembaca disarankan untuk tetap melakukan validasi, verifikasi, dan kroscek dari berbagai sumber terpercaya.";
+
+  const contributorEl = document.getElementById("rm-data-contributor");
+  const domContributor = contributorEl ? contributorEl.innerHTML : "";
+  const isContributorTranslated = domContributor && !domContributor.includes("Punya ide menarik atau ingin mengirimkan");
+  const contributorHtml =
+    activeLang !== "id" && !isContributorTranslated && dict
+      ? dict.contributor
+      : domContributor ||
+        '<strong>Kolaborasi &amp; Kontributor Penulis:</strong> Kirimkan naskah ke email <a href="mailto:radamerta89@gmail.com">radamerta89@gmail.com</a>.';
+
+  const aboutHeading = getUi("aboutHeading", "Tentang Kami & Informasi Dokumen");
+  const lblTitle = getUi("lblTitle", "Judul Artikel");
+  const lblSubtitle = getUi("lblSubtitle", "Sub Judul / Ringkasan");
+  const lblAuthor = getUi("lblAuthor", "Nama Penulis");
+  const lblDate = getUi("lblDate", "Tanggal Posting");
+  const lblLabels = getUi("lblLabels", "Label / Tag");
+  const lblUrl = getUi("lblUrl", "Tautan Artikel (URL)");
+
+  const bodyEl = document.getElementById("article-content");
+  if (!bodyEl) {
+    alert("Konten artikel tidak ditemukan.");
+    btn.innerHTML = originalHtml;
+    btn.disabled = false;
+    return;
+  }
+
+  const clonedBody = bodyEl.cloneNode(true);
+  clonedBody.querySelectorAll(".post-info, script, style, ins, .adsbygoogle, iframe").forEach((el) => el.remove());
+  clonedBody.querySelectorAll("img").forEach((img) => {
+    if (img.dataset && img.dataset.src) {
+      img.src = img.dataset.src;
+    }
+    img.removeAttribute("loading");
+    img.classList.remove("lazy", "lazy-optim", "lazy-fade");
   });
-})();
+
+  const logoHtml = logoUrl
+    ? `<img class="end-logo" src="${logoUrl}" alt="Logo ${siteName}"/>`
+    : `<div class="end-logo-fallback">${siteName.charAt(0)}</div>`;
+
+  const activePresetId = localStorage.getItem("rm_font_preset_id") || "main";
+  const fp = (window.rmFontPresets || []).find((item) => item.id === activePresetId) || {
+    h1: { font: "Plus Jakarta Sans", scale: 1, weight: 700 },
+    sub: { font: "Plus Jakarta Sans", scale: 1, weight: 700 },
+    body: { font: "Inter", scale: 1, weight: 400 },
+    accent: { font: "Lora", scale: 1, weight: 400 }
+  };
+
+  const uniqueFonts = [...new Set([fp.h1.font, fp.sub.font, fp.body.font, fp.accent.font])]
+    .map((f) => f.replace(/ /g, "+"))
+    .join("&family=");
+  const pdfFontLink = `<link href="https://googleapis.com{uniqueFonts}&display=swap" rel="stylesheet">`;
+  const dirAttr = activeLang === "ar" ? 'dir="rtl"' : 'dir="ltr"';
+
+  const pdfHtml = `<!DOCTYPE html>
+<html lang="${activeLang}" ${dirAttr}>
+<head>
+<meta charset="UTF-8">
+<title>${postTitle} - ${siteName}</title>
+${pdfFontLink}
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body {
+    font-family: '${fp.body.font}', sans-serif;
+    color: #1e293b;
+    line-height: 1.7;
+    font-size: calc(14px * ${fp.body.scale});
+    font-weight: ${fp.body.weight};
+    margin: 0;
+    padding: 0;
+  }
+  .pdf-header {
+    background-color: #0A2540;
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    border-bottom: 5px solid #F5C518;
+    margin-bottom: 20px;
+  }
+  .pdf-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    font-size: 9.5pt;
+  }
+  .pdf-brand { font-weight: 700; color: #F5C518; letter-spacing: 0.5px; font-size: 12pt; }
+  .pdf-url { color: #cbd5e1; text-decoration: none; font-size: 9pt; }
+  .pdf-title {
+    font-family: '${fp.h1.font}', sans-serif;
+    margin: 0 0 6px 0;
+    font-size: calc(24px * ${fp.h1.scale});
+    font-weight: ${fp.h1.weight};
+    line-height: 1.3;
+    color: #ffffff;
+  }
+  .pdf-subtitle {
+    font-family: '${fp.sub.font}', sans-serif;
+    margin: 0;
+    font-size: calc(15px * ${fp.sub.scale});
+    color: #93c5fd;
+  }
+  .pdf-content { text-align: justify; }
+  .pdf-content h2, .pdf-content h3, .pdf-content h4 {
+    font-family: '${fp.sub.font}', sans-serif;
+    color: #0A2540;
+    border-left: 4px solid #D98A1C;
+    padding-left: 10px;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    break-after: avoid;
+  }
+  .pdf-content h2 { font-size: calc(20px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content h3 { font-size: calc(17px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content h4 { font-size: calc(15.5px * ${fp.sub.scale}); font-weight: ${fp.sub.weight}; }
+  .pdf-content p, .pdf-content li, .pdf-content div {
+    font-family: '${fp.body.font}', sans-serif;
+    font-size: calc(14px * ${fp.body.scale});
+    font-weight: ${fp.body.weight};
+  }
+  .pdf-content p { margin-top: 0; margin-bottom: 11px; }
+  .pdf-content a { color: #2B8CEE; text-decoration: underline; word-break: break-word; }
+  .pdf-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    margin: 12px auto;
+    display: block;
+    break-inside: avoid;
+  }
+  .pdf-content table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 9.5pt; break-inside: avoid; }
+  .pdf-content th {
+    font-family: '${fp.sub.font}', sans-serif;
+    font-weight: ${fp.sub.weight};
+    background-color: #0A2540;
+    color: #ffffff;
+    padding: 8px;
+    border: 1px solid #0A2540;
+  }
+  .pdf-content td { padding: 8px; border: 1px solid #cbd5e1; }
+  .pdf-content blockquote {
+    font-family: '${fp.accent.font}', serif;
+    font-size: calc(15px * ${fp.accent.scale});
+    font-weight: ${fp.accent.weight};
+    background: #f8fafc;
+    border-left: 4px solid #2B8CEE;
+    margin: 14px 0;
+    padding: 10px 14px;
+    font-style: italic;
+    color: #334155;
+    break-inside: avoid;
+  }
+  .pdf-last-page { page-break-before: always; break-before: page; padding-top: 4px; }
+  .brand-hero {
+    background-color: #0A2540;
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    border-bottom: 5px solid #F5C518;
+    margin-bottom: 18px;
+  }
+  .brand-hero-title { margin: 0 0 2px 0; font-size: 18pt; font-weight: 700; color: #F5C518; }
+  .brand-hero-tagline {
+    margin: 0 0 14px 0;
+    font-size: 9.5pt;
+    font-style: italic;
+    color: #93c5fd;
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+    padding-bottom: 10px;
+  }
+  .logo-desc-table { width: 100%; border-collapse: collapse; }
+  .logo-desc-table td.logo-cell { width: 88px; vertical-align: middle; padding-right: 16px; }
+  .end-logo {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 6px;
+    border: 2px solid #F5C518;
+    display: block;
+  }
+  .end-logo-fallback {
+    width: 76px;
+    height: 76px;
+    background: #ffffff;
+    color: #0A2540;
+    font-size: 28pt;
+    font-weight: bold;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #F5C518;
+  }
+  .logo-desc-table td.desc-cell {
+    vertical-align: middle;
+    color: #f1f5f9;
+    font-size: 9.5pt;
+    line-height: 1.55;
+    text-align: justify;
+  }
+  .section-heading {
+    color: #0A2540;
+    font-size: 12pt;
+    font-weight: 700;
+    border-left: 4px solid #D98A1C;
+    padding-left: 10px;
+    margin: 18px 0 10px 0;
+  }
+  .meta-grid { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 9.2pt; }
+  .meta-grid td {
+    width: 50%;
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    vertical-align: top;
+    background-color: #f8fafc;
+  }
+  .meta-label {
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 3px;
+    letter-spacing: 0.4px;
+  }
+  .meta-value { color: #0f172a; font-weight: 500; word-break: break-word; line-height: 1.4; }
+  .meta-value a { color: #2B8CEE; text-decoration: underline; }
+  .notice-box {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #D98A1C;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    font-size: 9pt;
+    color: #334155;
+    text-align: justify;
+    line-height: 1.55;
+  }
+  .notice-box strong { color: #92400e; }
+  .contrib-box {
+    background-color: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #2B8CEE;
+    border-radius: 6px;
+    padding: 12px 15px;
+    font-size: 9pt;
+    color: #334155;
+    text-align: justify;
+    line-height: 1.55;
+  }
+  .contrib-box strong { color: #0A2540; }
+  .contrib-box a { color: #0284c7; font-weight: 600; text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="pdf-header">
+    <div class="pdf-top-bar">
+      <span class="pdf-brand">${siteName}</span>
+      <a class="pdf-url" href="${siteUrl}">${siteUrl}</a>
+    </div>
+    <h1 class="pdf-title">${postTitle}</h1>
+    <p class="pdf-subtitle">${subTitle}</p>
+  </div>
+  <div class="pdf-content">${clonedBody.innerHTML}</div>
+  <div class="pdf-last-page">
+    <div class="brand-hero">
+      <h2 class="brand-hero-title">${siteName}</h2>
+      <p class="brand-hero-tagline">${tagline}</p>
+      <table class="logo-desc-table">
+        <tr>
+          <td class="logo-cell">${logoHtml}</td>
+          <td class="desc-cell">${siteDescHtml}</td>
+        </tr>
+      </table>
+    </div>
+    <div class="section-heading">${aboutHeading}</div>
+    <table class="meta-grid">
+      <tr>
+        <td>
+          <div class="meta-label">${lblTitle}</div>
+          <div class="meta-value">${postTitle}</div>
+        </td>
+        <td>
+          <div class="meta-label">${lblSubtitle}</div>
+          <div class="meta-value">${subTitle}</div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="meta-label">${lblAuthor}</div>
+          <div class="meta-value">${authorName}</div>
+        </td>
+        <td>
+          <div class="meta-label">${lblDate}</div>
+          <div class="meta-value">${postDate}</div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="meta-label">${lblLabels}</div>
+          <div class="meta-value">${postLabels}</div>
+        </td>
+        <td>
+          <div class="meta-label">${lblUrl}</div>
+          <div class="meta-value"><a href="${postUrl}">${postUrl}</a></div>
+        </td>
+      </tr>
+    </table>
+    <div class="notice-box">${disclaimerHtml}</div>
+    <div class="contrib-box">${contributorHtml}</div>
+  </div>
+</body>
+</html>`;
+
+  const oldFrame = document.getElementById("rmPrintFrame");
+  if (oldFrame) oldFrame.remove();
+
+  const iframe = document.createElement("iframe");
+  iframe.id = "rmPrintFrame";
+  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(iframe);
+
+  const frameDoc = iframe.contentWindow.document;
+  frameDoc.open();
+  frameDoc.write(pdfHtml);
+  frameDoc.close();
+
+  const w = iframe.contentWindow;
+  const printNow = () => {
+    w.focus();
+    w.print();
+    btn.innerHTML = originalHtml;
+    btn.disabled = false;
+  };
+
+  if (w.document && w.document.fonts && w.document.fonts.ready) {
+    w.document.fonts.ready.then(() => setTimeout(printNow, 300));
+  } else {
+    setTimeout(printNow, 1200);
+  }
+}
+
+document.addEventListener("click", function (e) {
+  const pdfBtn = e.target.closest("#btnDownloadPdf");
+  if (pdfBtn) {
+    e.preventDefault();
+    generateRadamertaPDF();
+  }
+});
