@@ -1031,32 +1031,58 @@ document.addEventListener("click", function (e) {
 });
 
 /* =========================================================
-   4. AUTO-CLOSE MENU MOBILE & BACK-TO-TOP
+   4. AUTO-CLOSE MENU MOBILE, BACK-TO-TOP & DARK/LIGHT MODE
    ========================================================= */
 (function () {
+  // A. Tutup Otomatis Menu Mobile saat Klik di Luar Area Menu
   document.addEventListener("click", function (e) {
     var navCollapse = document.getElementById("navbar-section");
-    if (!navCollapse || !navCollapse.classList.contains("show")) return;
-
-    var clickedInsideNav = navCollapse.contains(e.target);
-    var clickedToggler = e.target.closest('[data-bs-target="#navbar-section"], .i-menu');
-
-    if (!clickedInsideNav && !clickedToggler) {
-      if (window.bootstrap && window.bootstrap.Collapse) {
-        var bsCollapse = window.bootstrap.Collapse.getOrCreateInstance(navCollapse, { toggle: false });
-        bsCollapse.hide();
-      } else {
-        navCollapse.classList.remove("show");
+    if (navCollapse && navCollapse.classList.contains("show")) {
+      var clickedInsideNav = navCollapse.contains(e.target);
+      var clickedToggler = e.target.closest('[data-bs-target="#navbar-section"], .i-menu');
+      if (!clickedInsideNav && !clickedToggler) {
+        if (window.bootstrap && window.bootstrap.Collapse) {
+          window.bootstrap.Collapse.getOrCreateInstance(navCollapse, { toggle: false }).hide();
+        } else {
+          navCollapse.classList.remove("show");
+        }
       }
     }
-  });
 
-  function initBtt() {
+    // B. Klik Tombol Back-to-Top (#bttBtn)
+    var bttClick = e.target.closest("#bttBtn");
+    if (bttClick) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // C. Klik Tombol Dark / Light Mode (.i-darkmode)
+    var dmClick = e.target.closest(".i-darkmode");
+    if (dmClick) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var htmlEl = document.documentElement;
+      var currentTheme = htmlEl.getAttribute("data-bs-theme") || "light";
+      var nextTheme = currentTheme === "dark" ? "light" : "dark";
+      htmlEl.setAttribute("data-bs-theme", nextTheme);
+      try {
+        localStorage.setItem("themez", nextTheme);
+      } catch (err) {}
+    }
+  }, true);
+
+  // D. Tampilkan / Sembunyikan Ikon BTT saat Scroll
+  function initBttScroll() {
     var bttBtn = document.getElementById("bttBtn");
     if (!bttBtn) return;
 
     function toggleBtt() {
-      if (window.scrollY > 280) {
+      var scrollPos = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (scrollPos > 260) {
         bttBtn.classList.add("show");
       } else {
         bttBtn.classList.remove("show");
@@ -1068,8 +1094,8 @@ document.addEventListener("click", function (e) {
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initBtt);
+    document.addEventListener("DOMContentLoaded", initBttScroll);
   } else {
-    initBtt();
+    initBttScroll();
   }
 })();
