@@ -179,14 +179,14 @@
       localStorage.setItem("rm_font_preset_id", preset.id);
     } catch (e) {}
 
-    document.querySelectorAll(".radamerta-font-item").forEach(function (el) {
-      el.classList.toggle("active-font", el.getAttribute("data-preset") === preset.id);
+        document.querySelectorAll(".rm-preset-option[data-font-id]").forEach(function (el) {
+      el.classList.toggle("is-active", el.getAttribute("data-font-id") === preset.id);
     });
   };
 })();
 
 /* =========================================================
-   2. GOOGLE TRANSLATE & UI POPUP (KLONING @V2.3)
+   2. PANEL NAVFLOAT TERPADU (MENU, PRESET, PELATIHAN & TRANSLATE)
    ========================================================= */
 function googleTranslateElementInit() {
   if (!window.google || !window.google.translate) return;
@@ -201,7 +201,28 @@ function googleTranslateElementInit() {
 }
 
 (function () {
-  var gtSrc = ["https://", "translate.googleapis.com", "/translate_a/element.js?cb=googleTranslateElementInit"].join("");
+  var gtSrc = ["https://", "https://googleapis.com", "/translate_a/element.js?cb=googleTranslateElementInit"].join("");
+
+  var THEME_PRESETS = [
+    { id: "biru-emas", name: "Biru Emas", c1: "#0a2540", c2: "#f5c518" },
+    { id: "zamrud", name: "Zamrud", c1: "#0f3d3e", c2: "#d4af37" },
+    { id: "merah-marun", name: "Merah Marun", c1: "#5b1822", c2: "#e6b86a" },
+    { id: "samudra", name: "Samudra", c1: "#0c356a", c2: "#38bdf8" },
+    { id: "ungu-royal", name: "Ungu Royal", c1: "#2e1a47", c2: "#c084fc" },
+    { id: "arang-klasik", name: "Arang Klasik", c1: "#1e293b", c2: "#cbd5e1" }
+  ];
+
+  var LANGUAGES = [
+    { c: "id", n: "Indonesia" },
+    { c: "en", n: "English" },
+    { c: "ar", n: "العربية (Arab)" },
+    { c: "zh-CN", n: "中文 (Mandarin)" },
+    { c: "ja", n: "日本語 (Jepang)" },
+    { c: "ko", n: "한국어 (Korea)" },
+    { c: "jw", n: "Basa Jawa" },
+    { c: "su", n: "Basa Sunda" },
+    { c: "bbc", n: "Batak Toba" }
+  ];
 
   function ensureGoogleTranslateScript() {
     if (!document.querySelector('script[src*="translate_a/element.js"]')) {
@@ -217,7 +238,6 @@ function googleTranslateElementInit() {
     return m ? m[1] : "id";
   }
 
-  // Izinkan konten artikel & navigasi diterjemahkan, kecualikan brand/penulis
   function normalizeTranslateTargets() {
     document.documentElement.removeAttribute("translate");
     document.documentElement.classList.remove("notranslate");
@@ -225,245 +245,377 @@ function googleTranslateElementInit() {
       document.body.removeAttribute("translate");
       document.body.classList.remove("notranslate");
     }
-    document
-      .querySelectorAll(
-        "header,nav,#navbar-section,.navbar,.navbar-nav,.nav-item,.nav-link,.dropdown-menu,.dropdown-item,.navbar-btn,article,.post-body,.post-title,main,footer"
-      )
-      .forEach(function (el) {
-        el.classList.remove("notranslate");
-        el.removeAttribute("translate");
-      });
-    document
-      .querySelectorAll(
-        '.navbar-brand,.header-logo,.site-title,.author-name,.post-author,[itemprop="author"],.fn,.vcard,.comment-author,a[rel="author"]'
-      )
-      .forEach(function (el) {
-        el.classList.add("notranslate");
-        el.setAttribute("translate", "no");
-      });
+    document.querySelectorAll("article,.post-body,.post-title,main,footer").forEach(function (el) {
+      el.classList.remove("notranslate");
+      el.removeAttribute("translate");
+    });
   }
 
-  function initMenus() {
+  window.applyThemePreset = function (themeId) {
+    var valid = THEME_PRESETS.some(function (t) { return t.id === themeId; }) ? themeId : "biru-emas";
+    document.documentElement.setAttribute("data-rm-theme", valid);
+    try { localStorage.setItem("rm_theme_preset_id", valid); } catch (e) {}
+    document.querySelectorAll(".rm-preset-option[data-theme-id]").forEach(function (el) {
+      el.classList.toggle("is-active", el.getAttribute("data-theme-id") === valid);
+    });
+  };
+
+  function setLanguage(langCode) {
+    var host = location.hostname;
+    var parts = host.split(".");
+    var rootDomain = parts.length > 1 ? "." + parts.slice(-2).join(".") : host;
+
+    if (langCode === "id") {
+      document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;";
+      document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + host + ";";
+      document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + rootDomain + ";";
+      location.reload();
+      return;
+    }
+
+    document.cookie = "googtrans=/id/" + langCode + ";path=/;";
+    document.cookie = "googtrans=/id/" + langCode + ";path=/;domain=" + host + ";";
+    document.cookie = "googtrans=/id/" + langCode + ";path=/;domain=" + rootDomain + ";";
     normalizeTranslateTargets();
 
-    var savedLang = getActiveLang();
-    if (savedLang !== "id") {
-      ensureGoogleTranslateScript();
-      var tries = 0;
-      var poll = setInterval(function () {
-        tries++;
-        var combo = document.querySelector(".goog-te-combo");
-        if (combo && combo.options.length > 1) {
-          clearInterval(poll);
-          normalizeTranslateTargets();
-          if (combo.value !== savedLang) {
-            combo.value = savedLang;
-            combo.dispatchEvent(new Event("change"));
-          }
+    document.querySelectorAll(".rm-preset-option[data-lang]").forEach(function (el) {
+      el.classList.toggle("is-active", el.getAttribute("data-lang") === langCode);
+    });
+
+    ensureGoogleTranslateScript();
+    var tries = 0;
+    var waitCombo = setInterval(function () {
+      tries++;
+      var combo = document.querySelector(".goog-te-combo");
+      if (combo && combo.options.length > 1) {
+        clearInterval(waitCombo);
+        combo.value = langCode;
+        combo.dispatchEvent(new Event("change"));
+      } else if (tries > 30) {
+        clearInterval(waitCombo);
+        location.reload();
+      }
+    }, 200);
+  }
+  /* --- BUILDER MENU 3 KOLOM + KOTAK KATEGORI --- */
+  function parseMenuData() {
+    var items = [];
+    var links = document.querySelectorAll("#LinkList0005 ul li a, #navbar-section ul li a");
+    links.forEach(function (a) {
+      var raw = (a.textContent || "").trim();
+      var href = a.getAttribute("href") || "#";
+      if (!raw) return;
+
+      if (raw.indexOf("__") === 0) {
+        var title2 = raw.replace(/^__+/, "").trim();
+        var parent1 = items[items.length - 1];
+        if (parent1 && parent1.children.length > 0) {
+          parent1.children[parent1.children.length - 1].children.push({ title: title2, href: href });
+        } else if (parent1) {
+          parent1.children.push({ title: title2, href: href, children: [] });
         }
-        if (tries > 40) clearInterval(poll);
-      }, 250);
-    }
+      } else if (raw.indexOf("_") === 0) {
+        var title1 = raw.replace(/^_+/, "").trim();
+        var parent0 = items[items.length - 1];
+        if (parent0) {
+          parent0.children.push({ title: title1, href: href, children: [] });
+        }
+      } else {
+        var topTitle = raw.toLowerCase() === "beranda" ? "Dashboard" : raw;
+        items.push({ title: topTitle, href: href, children: [] });
+      }
+    });
+    return items;
+  }
 
-    // Terapkan preset font tersimpan
-    var savedPreset = "main";
-    try {
-      savedPreset = localStorage.getItem("rm_font_preset_id") || "main";
-    } catch (e) {}
-    window.applyFontPreset(savedPreset);
+  function renderMenuColumns(menuTree) {
+    var col1 = document.getElementById("rmMenuCol1");
+    var col2 = document.getElementById("rmMenuCol2");
+    var col3 = document.getElementById("rmMenuCol3");
+    if (!col1 || !col2 || !col3) return;
 
-    // Bangun Popup Pilih Font
-    if (!document.getElementById("radamerta-font-menu")) {
-      var fontMenu = document.createElement("div");
-      fontMenu.id = "radamerta-font-menu";
-      fontMenu.className = "notranslate";
-      fontMenu.setAttribute("translate", "no");
+    function buildLevel(container, list, nextContainer, thirdContainer) {
+      container.innerHTML = "";
+      if (nextContainer) nextContainer.innerHTML = "";
+      if (thirdContainer) thirdContainer.innerHTML = "";
 
-      var fontHeader = document.createElement("div");
-      fontHeader.className = "eduzaid-lang-header";
-      fontHeader.textContent = "Pilih Gaya Huruf";
-      fontMenu.appendChild(fontHeader);
-
-      var fontList = document.createElement("div");
-      fontList.className = "radamerta-font-list";
-
-      window.rmFontPresets.forEach(function (preset) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "radamerta-font-item" + (savedPreset === preset.id ? " active-font" : "");
-        btn.setAttribute("data-preset", preset.id);
-        btn.innerHTML =
-          '<span class="radamerta-font-icon">' +
-          preset.icon +
-          '</span><span class="radamerta-font-sep">|</span><span class="radamerta-font-label">' +
-          preset.name +
-          "</span>";
-        btn.onclick = function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          fontMenu.classList.remove("show");
-          window.applyFontPreset(preset.id);
-        };
-        fontList.appendChild(btn);
-      });
-
-      fontMenu.appendChild(fontList);
-      document.body.appendChild(fontMenu);
-    }
-
-    // Bangun Popup Pilih Bahasa
-    if (!document.getElementById("eduzaid-lang-menu")) {
-      var flags = {
-        id: '<svg viewBox="0 0 32 32"><rect width="32" height="16" fill="#CE1126"/><rect y="16" width="32" height="16" fill="#FFF"/></svg>',
-        gb: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#012169"/><path d="M0,0L32,32M32,0L0,32" stroke="#FFF" stroke-width="5"/><path d="M0,0L32,32M32,0L0,32" stroke="#C8102E" stroke-width="3"/><path d="M16,0V32M0,16H32" stroke="#FFF" stroke-width="8"/><path d="M16,0V32M0,16H32" stroke="#C8102E" stroke-width="5"/></svg>',
-        sa: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#006C35"/><path d="M8,13H24M11,17H21" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><path d="M9,21H23" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"/></svg>',
-        cn: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DE2910"/><polygon points="8,5 9.2,8.5 13,8.5 9.9,10.7 11.1,14.2 8,12 4.9,14.2 6.1,10.7 3,8.5 6.8,8.5" fill="#FFDE00"/><circle cx="15" cy="5" r="1" fill="#FFDE00"/><circle cx="17" cy="8" r="1" fill="#FFDE00"/><circle cx="17" cy="12" r="1" fill="#FFDE00"/><circle cx="15" cy="15" r="1" fill="#FFDE00"/></svg>',
-        jp: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFF"/><circle cx="16" cy="16" r="7.5" fill="#BC002D"/></svg>',
-        kr: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFF"/><circle cx="16" cy="16" r="7.5" fill="#CD2E3A"/><path d="M16,8.5A3.75,3.75 0 0,1 16,16A3.75,3.75 0 0,0 16,23.5A7.5,7.5 0 0,1 16,8.5Z" fill="#0047A0"/><path d="M6,8L10,5M22,5L26,8M6,24L10,27M22,27L26,24" stroke="#000" stroke-width="2"/></svg>'
-      };
-
-      var languages = [
-        { c: "id", n: "Indonesia", g: flags.id },
-        { c: "en", n: "English", g: flags.gb },
-        { c: "ar", n: "العربية (Arab)", g: flags.sa },
-        { c: "zh-CN", n: "中文 (Mandarin)", g: flags.cn },
-        { c: "ja", n: "日本語 (Jepang)", g: flags.jp },
-        { c: "ko", n: "한국어 (Korea)", g: flags.kr },
-        { c: "jw", n: "Basa Jawa", g: flags.id },
-        { c: "su", n: "Basa Sunda", g: flags.id },
-        { c: "bbc", n: "Batak Toba", g: flags.id }
-      ];
-
-      var langMenu = document.createElement("div");
-      langMenu.id = "eduzaid-lang-menu";
-      langMenu.className = "notranslate";
-      langMenu.setAttribute("translate", "no");
-
-      var langHeader = document.createElement("div");
-      langHeader.className = "eduzaid-lang-header";
-      langHeader.textContent = "Pilih Bahasa";
-      langMenu.appendChild(langHeader);
-
-      var langList = document.createElement("div");
-      langList.className = "eduzaid-lang-list";
-
-      languages.forEach(function (item) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "eduzaid-lang-item" + (savedLang === item.c ? " active-lang" : "");
-        btn.setAttribute("data-lang", item.c);
-        btn.innerHTML =
-          '<span class="eduzaid-lang-flag">' +
-          item.g +
-          '</span><span class="eduzaid-lang-sep">|</span><span class="eduzaid-lang-label">' +
-          item.n +
-          "</span>";
-
-        btn.onclick = function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          langMenu.classList.remove("show");
-
-          var host = location.hostname;
-          var parts = host.split(".");
-          var rootDomain = parts.length > 1 ? "." + parts.slice(-2).join(".") : host;
-
-          if (item.c === "id") {
-            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;";
-            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + host + ";";
-            document.cookie = "googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=" + rootDomain + ";";
-            location.reload();
-            return;
-          }
-
-          document.cookie = "googtrans=/id/" + item.c + ";path=/;";
-          document.cookie = "googtrans=/id/" + item.c + ";path=/;domain=" + host + ";";
-          document.cookie = "googtrans=/id/" + item.c + ";path=/;domain=" + rootDomain + ";";
-          normalizeTranslateTargets();
-
-          document.querySelectorAll(".eduzaid-lang-item").forEach(function (el) {
-            el.classList.toggle("active-lang", el.getAttribute("data-lang") === item.c);
+      list.forEach(function (node) {
+        var hasSub = node.children && node.children.length > 0;
+        var el = document.createElement(hasSub ? "button" : "a");
+        el.className = "rm-menu-item";
+        if (hasSub) {
+          el.type = "button";
+          el.innerHTML = "<span>" + node.title + "</span><span class='rm-menu-arrow'>&#9656;</span>";
+          el.addEventListener("click", function () {
+            container.querySelectorAll(".rm-menu-item").forEach(function (b) { b.classList.remove("is-active"); });
+            el.classList.add("is-active");
+            if (nextContainer) buildLevel(nextContainer, node.children, thirdContainer, null);
           });
+        } else {
+          el.href = node.href;
+          el.textContent = node.title;
+        }
+        container.appendChild(el);
+      });
+    }
 
-          ensureGoogleTranslateScript();
-          var attempts = 0;
-          var waitCombo = setInterval(function () {
-            attempts++;
-            var combo = document.querySelector(".goog-te-combo");
-            if (combo && combo.options.length > 1) {
-              clearInterval(waitCombo);
-              combo.value = item.c;
-              combo.dispatchEvent(new Event("change"));
-            } else if (attempts > 30) {
-              clearInterval(waitCombo);
-              location.reload();
-            }
-          }, 200);
-        };
+    buildLevel(col1, menuTree, col2, col3);
+  }
 
-        langList.appendChild(btn);
+  function renderCategoryBox() {
+    var box = document.getElementById("rmMenuCatList");
+    if (!box) return;
+    var seen = {};
+    var cats = [];
+
+    document.querySelectorAll("a[href*='/search/label/']").forEach(function (a) {
+      var text = (a.textContent || "").replace(/\(\d+\)/g, "").trim();
+      var href = a.getAttribute("href");
+      if (text && href && !seen[text.toLowerCase()] && text.length < 32) {
+        seen[text.toLowerCase()] = true;
+        cats.push({ title: text, href: href });
+      }
+    });
+
+    if (cats.length === 0) {
+      cats = [
+        { title: "Edukasi", href: "/search/label/Edukasi" },
+        { title: "Literasi Digital", href: "/search/label/Literasi%20Digital" },
+        { title: "Pengembangan Diri", href: "/search/label/Pengembangan%20Diri" },
+        { title: "Lensa Sosial", href: "/search/label/Lensa%20Sosial" },
+        { title: "Lensa Ekonomi", href: "/search/label/Lensa%20Ekonomi" },
+        { title: "Informasi", href: "/search/label/Informasi" }
+      ];
+    }
+
+    box.innerHTML = "";
+    cats.slice(0, 14).forEach(function (c) {
+      var a = document.createElement("a");
+      a.className = "rm-cat-chip";
+      a.href = c.href;
+      a.textContent = c.title;
+      box.appendChild(a);
+    });
+  }
+
+  /* --- BUILDER ISI PANEL PRESET (BAHASA, FONT, TAMPILAN) --- */
+  function renderPresetOptions() {
+    var langWrap = document.getElementById("rmPresetLangList");
+    var fontWrap = document.getElementById("rmPresetFontList");
+    var themeWrap = document.getElementById("rmPresetThemeList");
+    var currentLang = getActiveLang();
+    var savedFont = "default";
+    var savedTheme = "biru-emas";
+    try {
+      savedFont = localStorage.getItem("radamerta_font_id") || "default";
+      savedTheme = localStorage.getItem("rm_theme_preset_id") || "biru-emas";
+    } catch (e) {}
+
+    if (langWrap) {
+      langWrap.innerHTML = "";
+      LANGUAGES.forEach(function (l) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rm-preset-option" + (l.c === currentLang ? " is-active" : "");
+        btn.setAttribute("data-lang", l.c);
+        btn.textContent = l.n;
+        btn.addEventListener("click", function () { setLanguage(l.c); });
+        langWrap.appendChild(btn);
+      });
+    }
+
+    if (fontWrap && window.RADAMERTA_FONT_PRESETS) {
+      fontWrap.innerHTML = "";
+      window.RADAMERTA_FONT_PRESETS.forEach(function (f) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rm-preset-option" + (f.id === savedFont ? " is-active" : "");
+        btn.setAttribute("data-font-id", f.id);
+        btn.textContent = f.name;
+        btn.addEventListener("click", function () {
+          if (typeof window.applyFontPreset === "function") window.applyFontPreset(f.id);
+        });
+        fontWrap.appendChild(btn);
+      });
+    }
+
+    if (themeWrap) {
+      themeWrap.innerHTML = "";
+      THEME_PRESETS.forEach(function (t) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rm-preset-option" + (t.id === savedTheme ? " is-active" : "");
+        btn.setAttribute("data-theme-id", t.id);
+        btn.innerHTML = "<span>" + t.name + "</span><span class='rm-theme-swatch'><i style='background:" + t.c1 + "'></i><i style='background:" + t.c2 + "'></i></span>";
+        btn.addEventListener("click", function () { window.applyThemePreset(t.id); });
+        themeWrap.appendChild(btn);
+      });
+    }
+
+    window.applyThemePreset(savedTheme);
+  }
+     /* --- CONTROLLER PANEL, HEADER, BTT & ASISTEN AI --- */
+  function initNavFloatSystem() {
+    var panel = document.getElementById("rmNavPanel");
+    var closeBtn = document.getElementById("rmPanelClose");
+    var menuBtn = document.getElementById("rmNavMenuBtn");
+    var bttBtn = document.getElementById("bttBtn");
+    var aiTrigger = document.getElementById("rdmAiTrigger");
+    var aiBox = document.getElementById("rdmAiBox");
+    var aiClose = document.getElementById("rdmAiClose");
+    var activeView = null;
+
+    renderMenuColumns(parseMenuData());
+    renderCategoryBox();
+    renderPresetOptions();
+
+    function syncMenuButtonState() {
+      if (!menuBtn) return;
+      var isDesktop = window.innerWidth >= 992;
+      var headerEl = document.getElementById("header");
+      var headerHidden = document.body.classList.contains("rm-header-hidden") ||
+        (headerEl && window.getComputedStyle(headerEl).display === "none" && !document.body.classList.contains("rm-header-temp-open"));
+
+      if (headerHidden) {
+        document.body.classList.add("rm-header-hidden");
+      }
+
+      if (isDesktop && !headerHidden) {
+        menuBtn.disabled = true;
+        menuBtn.classList.add("is-disabled");
+      } else {
+        menuBtn.disabled = false;
+        menuBtn.classList.remove("is-disabled");
+      }
+    }
+
+    function updatePanelOffset() {
+      if (!panel) return;
+      var headerEl = document.getElementById("header");
+      var h = (headerEl && window.getComputedStyle(headerEl).display !== "none") ? headerEl.offsetHeight : 0;
+      panel.style.top = h + "px";
+    }
+
+    function closePanel() {
+      if (!panel) return;
+      panel.classList.remove("is-open");
+      panel.setAttribute("aria-hidden", "true");
+      activeView = null;
+      document.querySelectorAll(".rm-nf-btn[data-rm-panel]").forEach(function (b) {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-expanded", "false");
+      });
+      if (document.body.classList.contains("rm-header-hidden")) {
+        document.body.classList.remove("rm-header-temp-open");
+      }
+    }
+
+    function openPanel(viewName) {
+      if (!panel) return;
+      if (activeView === viewName && panel.classList.contains("is-open")) {
+        closePanel();
+        return;
+      }
+
+      if (aiBox && aiBox.classList.contains("is-open")) {
+        aiBox.classList.remove("is-open");
+        document.body.classList.remove("rm-ai-open");
+        if (aiTrigger) aiTrigger.classList.remove("is-active");
+      }
+
+      if (document.body.classList.contains("rm-header-hidden")) {
+        document.body.classList.add("rm-header-temp-open");
+      }
+
+      updatePanelOffset();
+      panel.querySelectorAll(".rm-panel-view").forEach(function (v) {
+        v.classList.toggle("is-active", v.getAttribute("data-view") === viewName);
+      });
+      document.querySelectorAll(".rm-nf-btn[data-rm-panel]").forEach(function (b) {
+        var match = b.getAttribute("data-rm-panel") === viewName;
+        b.classList.toggle("is-active", match);
+        b.setAttribute("aria-expanded", match ? "true" : "false");
       });
 
-      langMenu.appendChild(langList);
-      document.body.appendChild(langMenu);
+      panel.classList.add("is-open");
+      panel.setAttribute("aria-hidden", "false");
+      activeView = viewName;
     }
 
-    function positionPopup(btn, menu) {
-      var rect = btn.getBoundingClientRect();
-      var nav = document.getElementById("navfloat");
-      var navRect = nav ? nav.getBoundingClientRect() : rect;
-      var topRef = Math.max(navRect.top, rect.top);
-      var bottom = window.innerHeight - topRef + 10;
-      var width = 220;
-      var left = rect.left + rect.width / 2 - width / 2;
-      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
-      menu.style.top = "auto";
-      menu.style.right = "auto";
-      menu.style.bottom = Math.max(12, bottom) + "px";
-      menu.style.left = left + "px";
+    document.querySelectorAll(".rm-nf-btn[data-rm-panel]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (btn.disabled) return;
+        openPanel(btn.getAttribute("data-rm-panel"));
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closePanel);
+
+    /* Accordion grup Preset di Mobile */
+    document.querySelectorAll(".rm-preset-head").forEach(function (head) {
+      head.addEventListener("click", function () {
+        if (window.innerWidth >= 992) return;
+        var grp = head.closest(".rm-preset-group");
+        var wasOpen = grp.classList.contains("is-open");
+        document.querySelectorAll(".rm-preset-group").forEach(function (g) { g.classList.remove("is-open"); });
+        if (!wasOpen) grp.classList.add("is-open");
+      });
+    });
+
+    /* Toggle Jendela Asisten AI */
+    function toggleAiBox(forceState) {
+      if (!aiBox) return;
+      var willOpen = typeof forceState === "boolean" ? forceState : !aiBox.classList.contains("is-open");
+      if (willOpen) closePanel();
+      aiBox.classList.toggle("is-open", willOpen);
+      document.body.classList.toggle("rm-ai-open", willOpen);
+      if (aiTrigger) {
+        aiTrigger.classList.toggle("is-active", willOpen);
+        aiTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      }
     }
 
-    document.addEventListener(
-      "click",
-      function (e) {
-        var fontBtn = e.target.closest("#ra-font-btn");
-        var langBtn = e.target.closest("#ra-translate-btn");
-        var fontMenu = document.getElementById("radamerta-font-menu");
-        var langMenu = document.getElementById("eduzaid-lang-menu");
+    if (aiTrigger) aiTrigger.addEventListener("click", function () { toggleAiBox(); });
+    if (aiClose) aiClose.addEventListener("click", function () { toggleAiBox(false); });
 
-        if (fontBtn) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (langMenu) langMenu.classList.remove("show");
-          if (fontMenu) {
-            positionPopup(fontBtn, fontMenu);
-            fontMenu.classList.toggle("show");
-          }
-          return;
-        }
-        if (langBtn) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          if (fontMenu) fontMenu.classList.remove("show");
-          if (langMenu) {
-            positionPopup(langBtn, langMenu);
-            langMenu.classList.toggle("show");
-          }
-          return;
-        }
-        if (fontMenu && !fontMenu.contains(e.target)) fontMenu.classList.remove("show");
-        if (langMenu && !langMenu.contains(e.target)) langMenu.classList.remove("show");
-      },
-      true
-    );
+    /* Klik di luar panel menutup panel */
+    document.addEventListener("click", function (e) {
+      if (!panel || !panel.classList.contains("is-open")) return;
+      var inPanel = panel.contains(e.target);
+      var inNav = e.target.closest("#navfloat");
+      var inHeader = e.target.closest("#header");
+      if (!inPanel && !inNav && !inHeader) closePanel();
+    });
+
+    /* Back-to-Top Scroll Handler */
+    if (bttBtn) {
+      window.addEventListener("scroll", function () {
+        bttBtn.classList.toggle("is-visible", window.scrollY > 280);
+      }, { passive: true });
+      bttBtn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    /* Muat Google Translate jika cookie aktif */
+    if (getActiveLang() !== "id") {
+      normalizeTranslateTargets();
+      ensureGoogleTranslateScript();
+    }
+
+    syncMenuButtonState();
+    updatePanelOffset();
+    window.addEventListener("resize", function () {
+      syncMenuButtonState();
+      updatePanelOffset();
+    });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initMenus);
+    document.addEventListener("DOMContentLoaded", initNavFloatSystem);
   } else {
-    initMenus();
+    initNavFloatSystem();
   }
-  window.addEventListener("load", normalizeTranslateTargets);
 })();
 
 /* =========================================================
